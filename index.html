@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TM01 Devreye Alma Simülasyonu (ABB 800xA & Siemens Inline)</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --panel-bg: #1e293b;
+    --border-color: #334155;
+    --abb-green: #22c55e;
+    --abb-blue: #38bdf8;
+    --abb-red: #ef4444;
+    --abb-amber: #f59e0b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  .top-bar {
+    background: #020617;
+    border-bottom: 2px solid #334155;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 20;
+  }
+  .brand-badge { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; letter-spacing: 0.5px; }
+  .abb-tag { background: #dc2626; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: 900; }
+  .siemens-tag { background: #009999; color: #fff; padding: 2px 7px; border-radius: 3px; font-weight: 800; }
+
+  .telemetry-strip { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tele-box {
+    background: #1e293b; border: 1px solid #475569; border-radius: 4px;
+    padding: 3px 8px; font-size: 11.5px; display: flex; align-items: center; gap: 5px;
+  }
+  .tele-val { font-family: 'Consolas', monospace; font-weight: 700; color: #4ade80; font-size: 12.5px; }
+  .tele-val.warn { color: #fbbf24; }
+  .tele-val.off { color: #f87171; }
+
+  .top-actions { display: flex; gap: 8px; }
+  .btn-util {
+    background: #334155; color: #e2e8f0; border: 1px solid #475569;
+    padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .btn-util:hover { background: #475569; }
+  .btn-util.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+  .tab-bar {
+    background: #1e293b;
+    border-bottom: 1px solid #475569;
+    display: flex;
+    overflow-x: auto;
+    padding: 4px 8px 0 8px;
+    gap: 4px;
+  }
+  .tab-btn {
+    background: #334155; color: #cbd5e1; border: 1px solid #475569; border-bottom: none;
+    padding: 6px 10px; border-radius: 5px 5px 0 0; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px;
+    transition: 0.15s;
+  }
+  .tab-btn:hover { background: #475569; }
+  .tab-btn.active { background: #0f172a; color: #38bdf8; border-color: #38bdf8; }
+  .tab-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+  .tab-dot.done { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+  .tab-dot.next { background: #f59e0b; animation: pulseDot 1.2s infinite; }
+
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+
+  .workspace { flex: 1; display: flex; overflow: hidden; }
+
+  .sidebar {
+    width: 300px; background: #0b1120; border-right: 1px solid #334155;
+    display: flex; flex-direction: column; padding: 10px; gap: 10px; overflow-y: auto;
+  }
+  .side-card {
+    background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 10px;
+  }
+  .side-title { font-size: 12px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; }
+
+  .step-list { list-style: none; display: flex; flex-direction: column; gap: 5px; max-height: 360px; overflow-y: auto; }
+  .step-item {
+    font-size: 11.5px; padding: 6px 8px; border-radius: 4px; background: #0f172a;
+    border-left: 3px solid #475569; color: #94a3b8; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .step-item.done { border-left-color: #22c55e; color: #e2e8f0; background: rgba(34, 197, 94, 0.08); }
+  .step-item.current { border-left-color: #f59e0b; color: #fff; background: rgba(245, 158, 11, 0.15); font-weight: 600; }
+
+  .log-box {
+    font-family: 'Consolas', monospace; font-size: 11px; max-height: 180px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .log-entry { padding: 4px 6px; border-radius: 3px; background: #0f172a; line-height: 1.35; }
+  .log-entry.err { border-left: 3px solid #ef4444; color: #fca5a5; }
+  .log-entry.ok { border-left: 3px solid #22c55e; color: #86efac; }
+  .log-entry.info { border-left: 3px solid #38bdf8; color: #bae6fd; }
+
+  .stage-wrapper {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 12px; background: #060a14; position: relative; overflow: auto;
+  }
+  .hmi-canvas {
+    position: relative;
+    width: 100%;
+    max-width: 1240px;
+    aspect-ratio: 16 / 9;
+    background: #1e293b;
+    border: 2px solid #475569;
+    border-radius: 6px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    overflow: hidden;
+    user-select: none;
+  }
+  .hmi-bg-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: fill; z-index: 1; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .hmi-fallback-grid {
+    position: absolute; inset: 0; z-index: 0;
+    background-color: #c8c8c8;
+    background-image: linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .hmi-svg-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none;
+  }
+  .hmi-controls-layer {
+    position: absolute; inset: 0; z-index: 5;
+  }
+
+  .pipe-flow {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 10 10;
+    animation: flowMove 0.7s linear infinite;
+    filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.9));
+  }
+  .pipe-flow.water { stroke: #00e5ff; }
+  .pipe-flow.chem { stroke: #a3e635; }
+  .pipe-flow.stock { stroke: #fbbf24; }
+  @keyframes flowMove {
+    to { stroke-dashoffset: -20; }
+  }
+
+  .hmi-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 4px;
+    padding: 4px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid #1e293b;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.65);
+    transition: transform 0.12s, box-shadow 0.15s;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .hmi-node:hover { transform: translate(-50%, -50%) scale(1.06); z-index: 15; }
+
+  .state-red { background: #dc2626; color: #fff; border-color: #fecaca; }
+  .state-blue { background: #0284c7; color: #fff; border-color: #bae6fd; }
+  .state-green { background: #16a34a; color: #fff; border-color: #bbf7d0; box-shadow: 0 0 12px rgba(34, 197, 94, 0.85); }
+  .state-white { background: #f8fafc; color: #0f172a; border-color: #38bdf8; box-shadow: 0 0 12px #fff; }
+  .state-gray { background: #475569; color: #e2e8f0; border-color: #94a3b8; }
+
+  .pulse-hint {
+    animation: glowHint 1.1s infinite alternate;
+  }
+  @keyframes glowHint {
+    from { box-shadow: 0 0 4px #fff, 0 0 10px #38bdf8; transform: translate(-50%, -50%) scale(1); }
+    to { box-shadow: 0 0 12px #fff, 0 0 22px #22c55e; transform: translate(-50%, -50%) scale(1.08); }
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .faceplate-win {
+    background: #d4d4d8; color: #18181b; border: 2px solid #52525b;
+    border-radius: 4px; width: 340px; box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+    overflow: hidden;
+  }
+  .fp-header {
+    background: #1e3a8a; color: #fff; padding: 7px 10px; font-size: 13px;
+    font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+  }
+  .fp-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .fp-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; }
+  .fp-val-box {
+    background: #fff; border: 1px solid #71717a; padding: 4px 10px;
+    font-family: 'Consolas', monospace; font-weight: 700; min-width: 90px; text-align: center;
+  }
+  .fp-dots-btn {
+    background: #e4e4e7; border: 1px solid #52525b; padding: 4px 10px; font-weight: 900;
+    cursor: pointer; border-radius: 3px;
+  }
+  .fp-dots-btn:hover { background: #cbd5e1; }
+  .fp-exec-panel {
+    background: #e4e4e7; border: 1px solid #a1a1aa; padding: 10px; border-radius: 4px;
+    display: none; gap: 8px; justify-content: space-between;
+  }
+  .fp-exec-panel.visible { display: flex; }
+  .fp-cmd-btn {
+    flex: 1; padding: 8px; font-weight: 700; border: 1px solid #52525b; border-radius: 3px;
+    cursor: pointer; background: #f4f4f5;
+  }
+  .fp-cmd-btn:hover { background: #bae6fd; }
+  .fp-cmd-btn.active-cmd { background: #16a34a; color: #fff; border-color: #14532d; }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; background: #dc2626; color: #fff;
+    padding: 12px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6); z-index: 200; max-width: 420px;
+    display: none; border-left: 5px solid #fef08a;
+  }
+  .toast.ok { background: #15803d; border-left-color: #bbf7d0; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="brand-badge">
+    <span class="abb-tag">ABB 800xA</span>
+    <span class="siemens-tag">SIEMENS INLINE</span>
+    <span>TM01 DEVREYE ALMA SİMÜLASYONU</span>
+  </div>
+
+  <div class="telemetry-strip">
+    <div class="tele-box">Yankee: <span id="top-yankee" class="tele-val off">STOP (0 m/dk)</span></div>
+    <div class="tele-box">Keçe/Elek: <span id="top-felt" class="tele-val off">STOP (0 m/dk)</span></div>
+    <div class="tele-box">Coating: <span id="top-coat" class="tele-val off">OFF</span></div>
+    <div class="tele-box">Raspalar: <span id="top-raspa" class="tele-val off">0 / 3</span></div>
+    <div class="tele-box">Pres: <span id="top-press" class="tele-val off">OPEN</span></div>
+    <div class="tele-box">Hamur: <span id="top-stock" class="tele-val off">OFF (0 L)</span></div>
+    <div class="tele-box">Malsarıcı: <span id="top-reel" class="tele-val off">STOP</span></div>
+  </div>
+
+  <div class="top-actions">
+    <button id="btn-toggle-bg" class="btn-util active" onclick="toggleBgMode()">Gerçek Foto: AÇIK</button>
+    <button class="btn-util" onclick="resetSimulation()">Sistemi Sıfırla</button>
+  </div>
+</div>
+
+<div class="tab-bar" id="tab-bar"></div>
+
+<div class="workspace">
+  <div class="sidebar">
+    <div class="side-card">
+      <div class="side-title">
+        <span>Devreye Alma Sırası</span>
+        <span id="progress-txt">0 / 16</span>
+      </div>
+      <ul class="step-list" id="step-list"></ul>
+    </div>
+
+    <div class="side-card" style="flex:1; display:flex; flex-direction:column;">
+      <div class="side-title"><span>Interlock & Operatör Kaydı</span></div>
+      <div class="log-box" id="log-box"></div>
+    </div>
+  </div>
+
+  <div class="stage-wrapper">
+    <div class="hmi-canvas" id="hmi-canvas">
+      <div class="hmi-fallback-grid"></div>
+      <img id="hmi-bg-img" class="hmi-bg-img" src="" alt="TM01 HMI Ekranı" onerror="this.style.opacity='0'">
+      <svg id="hmi-svg-layer" class="hmi-svg-layer" viewBox="0 0 1000 562.5" preserveAspectRatio="none"></svg>
+      <div id="hmi-controls-layer" class="hmi-controls-layer"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModal(event)">
+  <div class="faceplate-win" onclick="event.stopPropagation()">
+    <div class="fp-header">
+      <span id="fp-title">SIEMENS DRIVE CONTROL</span>
+      <button style="background:none;border:none;color:#fff;font-weight:bold;cursor:pointer;" onclick="forceCloseModal()">✕</button>
+    </div>
+    <div class="fp-body" id="fp-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// GitHub'a yükleyeceğin 13 birebir resim dosya adı
+const SCREENS = [
+  { id: 'fresh_water', title: '1. Fresh Water', img: 'fresh_water.jpg' },
+  { id: 'siemens_drive', title: '2. Siemens Drive', img: 'yanke_felt_start.jpg' },
+  { id: 'shower_1', title: '3. Shower Water 1', img: 'shower_water_1.jpg' },
+  { id: 'shower_2', title: '4. Shower Water 2', img: 'shower_water_2.jpg' },
+  { id: 'coating', title: '5. Yankee Coating', img: 'coating.jpg' },
+  { id: 'raspalar', title: '6. Raspalar', img: 'raspalar.jpg' },
+  { id: 'press', title: '7. Visconip Pres', img: 'visconip.jpg' },
+  { id: 'utm', title: '8. UTM Pulper', img: 'utm.jpg' },
+  { id: 'dilution', title: '9. Dilution', img: 'dilition.jpg' },
+  { id: 'fan_pumps', title: '10. Fan Pumps & Hamur', img: 'fan_pomp.jpg' },
+  { id: 'hood', title: '11. Hood', img: 'hood.jpg' },
+  { id: 'qcs', title: '12. QCS', img: 'qcs.jpg' },
+  { id: 'reel_drum', title: '13. Malsarıcı', img: 'reel_drum_start.jpg' }
+];
+
+const initialState = () => ({
+  activeTab: 'fresh_water',
+  showRealPhoto: true,
+
+  // Fresh Water
+  lubePumpOn: false,
+  lpSealOn: true,
+  hpSealOn: false,
+  tailCutterSelected: 'C',
+  tailCutterAuto: false,
+  tailCutterOn: false,
+
+  // Siemens Drives & Hız
+  yankeeMode: 'STOP',
+  formerMode: 'STOP',
+  speedSetpoint: 0,
+  crepeSetpoint: -12.0,
+  reelMode: 'STOP',
+
+  // Shower Water 1 & 2
+  shower1Started: false,
+  sw1ConsistencyOn: false,
+  sw1WashingOn: false,
+  sw1UtmPumpOn: false,
+  wireOscOn: false,
+  feltOscOn: false,
+
+  // Coating & Raspalar & Visconip
+  coatingOn: false,
+  raspaTemizleme: false,
+  raspaKrep: false,
+  raspaKesme: false,
+  pressRecipe: 'A',
+  pressState: 'OPEN',
+
+  // UTM, Dilution, Fan Pumps, Hamur
+  utmRunning: false,
+  dilBlockReset: false,
+  dilSeqReset: false,
+  dilStarted: false,
+  dilScreenOn: false,
+  dilPumpOn: false,
+
+  fpBlock1Reset: false,
+  fpBlock2Reset: false,
+  fpSeqStep: 0,
+  fpNormalConfirmed: false,
+  stockStarted: false,
+
+  // Hood & QCS
+  wetHoodTemp: 25,
+  dryHoodTemp: 25,
+  wetHoodClosed: false,
+  dryHoodClosed: false,
+  stockFlowLF: 0,
+  stockFlowSF: 0
+});
+
+let state = initialState();
+
+window.onload = () => {
+  addLog('TM01 Devreye Alma Simülasyonu hazır. 13 görsel GitHub dizininden otomatik yüklenir.', 'info');
+  renderAll();
+};
+
+function toggleBgMode() {
+  state.showRealPhoto = !state.showRealPhoto;
+  const btn = document.getElementById('btn-toggle-bg');
+  btn.textContent = state.showRealPhoto ? 'Gerçek Foto: AÇIK' : 'Gerçek Foto: KAPALI';
+  btn.classList.toggle('active', state.showRealPhoto);
+  renderStage();
+}
+
+function resetSimulation() {
+  state = initialState();
+  document.getElementById('log-box').innerHTML = '';
+  addLog('Sistem sıfırlandı. Tüm motor ve pompalar duruş konumunda.', 'info');
+  renderAll();
+}
+
+function showToast(msg, isOk = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isOk ? 'toast ok' : 'toast';
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4200);
+  addLog(msg, isOk ? 'ok' : 'err');
+}
+
+function addLog(msg, type = 'info') {
+  const box = document.getElementById('log-box');
+  const now = new Date().toLocaleTimeString('tr-TR');
+  const div = document.createElement('div');
+  div.className = `log-entry ${type}`;
+  div.textContent = `[${now}] ${msg}`;
+  box.prepend(div);
+}
+
+function isMachineTurning() {
+  return state.yankeeMode !== 'STOP' && state.formerMode !== 'STOP';
+}
+function getRaspaCount() {
+  return (state.raspaTemizleme ? 1 : 0) + (state.raspaKrep ? 1 : 0) + (state.raspaKesme ? 1 : 0);
+}
+function isShower1Active() {
+  return state.shower1Started && isMachineTurning() && state.speedSetpoint >= 120;
+}
+function isShower2AuxActive() {
+  return isMachineTurning() && state.speedSetpoint > 400;
+}
+function isNeedleShowerActive() {
+  return isShower2AuxActive() && (state.wireOscOn || state.feltOscOn);
+}
+
+function getSteps() {
+  return [
+    { tab: 'fresh_water', label: '1. Soğutma & Suction Roll Yağlama Aç', done: state.lubePumpOn },
+    { tab: 'fresh_water', label: '2. HP Salmastra Suyu (108PPB601) Aç', done: state.hpSealOn },
+    { tab: 'siemens_drive', label: '3. Yankee & Formasyon (Crawl/Run)', done: isMachineTurning() },
+    { tab: 'shower_1', label: '4. Shower 1 Start & Hız >= 120 m/dk', done: isShower1Active() },
+    { tab: 'shower_1', label: '5. SW1 Kesafet/Yıkama/UTM Pompaları', done: state.sw1ConsistencyOn && state.sw1WashingOn && state.sw1UtmPumpOn },
+    { tab: 'coating', label: '6. Yankee Coating Start (Mavi -> Yeşil)', done: state.coatingOn },
+    { tab: 'raspalar', label: '7. Raspaları Bas (En az 2 raspa)', done: getRaspaCount() >= 2 },
+    { tab: 'siemens_drive', label: '8. Hızı 700 m/dk Üzerine Çıkar', done: state.speedSetpoint >= 700 },
+    { tab: 'press', label: '9. Visconip Pres Close & Load', done: state.pressState === 'LOADED' },
+    { tab: 'shower_2', label: '10. Elek/Keçe İğneli Osilasyon ON', done: state.wireOscOn && state.feltOscOn },
+    { tab: 'utm', label: '11. UTM Pulper Karıştırıcı & Pompa Start', done: state.utmRunning },
+    { tab: 'dilution', label: '12. Dilution Reset -> Screen -> Pompa', done: state.dilPumpOn },
+    { tab: 'fan_pumps', label: '13. Fan Pump Reset -> 3 Sekans -> Normal', done: state.fpNormalConfirmed },
+    { tab: 'hood', label: '14. Hood Sıcaklıkları 300 °C Gir', done: state.wetHoodTemp >= 300 && state.dryHoodTemp >= 300 },
+    { tab: 'fan_pumps', label: '15. Hamur Al (2 Kademeli Start) & QCS 1000L', done: state.stockStarted && state.stockFlowLF >= 1000 && state.stockFlowSF >= 1000 },
+    { tab: 'hood', label: '16. Hood Kapat (Yaş->Kuru), Tail Cutter, Reel, 1400L', done: state.wetHoodClosed && state.dryHoodClosed && state.tailCutterOn && state.reelMode === 'RUN' && state.stockFlowLF >= 1400 }
+  ];
+}
+
+function renderAll() {
+  renderTopBar();
+  renderTabs();
+  renderSidebar();
+  renderStage();
+}
+
+function renderTopBar() {
+  const yEl = document.getElementById('top-yankee');
+  yEl.textContent = `${state.yankeeMode} (${state.yankeeMode === 'STOP' ? 0 : state.speedSetpoint} m/dk)`;
+  yEl.className = state.yankeeMode === 'STOP' ? 'tele-val off' : 'tele-val';
+
+  const fEl = document.getElementById('top-felt');
+  fEl.textContent = `${state.formerMode} (${state.formerMode === 'STOP' ? 0 : state.speedSetpoint} m/dk)`;
+  fEl.className = state.formerMode === 'STOP' ? 'tele-val off' : 'tele-val';
+
+  const cEl = document.getElementById('top-coat');
+  cEl.textContent = state.coatingOn ? 'ON (AKTİF)' : 'OFF';
+  cEl.className = state.coatingOn ? 'tele-val' : 'tele-val off';
+
+  const rEl = document.getElementById('top-raspa');
+  rEl.textContent = `${getRaspaCount()} / 3`;
+  rEl.className = getRaspaCount() >= 2 ? 'tele-val' : 'tele-val warn';
+
+  const pEl = document.getElementById('top-press');
+  pEl.textContent = state.pressState;
+  pEl.className = state.pressState === 'LOADED' ? 'tele-val' : 'tele-val warn';
+
+  const sEl = document.getElementById('top-stock');
+  sEl.textContent = state.stockStarted ? `ON (${state.stockFlowLF}/${state.stockFlowSF} L)` : 'OFF';
+  sEl.className = state.stockStarted ? 'tele-val' : 'tele-val off';
+
+  const rlEl = document.getElementById('top-reel');
+  rlEl.textContent = state.reelMode;
+  rlEl.className = state.reelMode === 'RUN' ? 'tele-val' : 'tele-val off';
+}
+
+function renderTabs() {
+  const steps = getSteps();
+  const nextStep = steps.find(s => !s.done);
+  const bar = document.getElementById('tab-bar');
+  bar.innerHTML = '';
+
+  SCREENS.forEach(sc => {
+    const tabSteps = steps.filter(s => s.tab === sc.id);
+    const allDone = tabSteps.length > 0 && tabSteps.every(s => s.done);
+    const isNext = nextStep && nextStep.tab === sc.id;
+
+    const btn = document.createElement('button');
+    btn.className = `tab-btn ${state.activeTab === sc.id ? 'active' : ''}`;
+    btn.onclick = () => { state.activeTab = sc.id; renderAll(); };
+    btn.innerHTML = `<span class="tab-dot ${allDone ? 'done' : (isNext ? 'next' : '')}"></span>${sc.title}`;
+    bar.appendChild(btn);
+  });
+}
+
+function renderSidebar() {
+  const steps = getSteps();
+  const doneCount = steps.filter(s => s.done).length;
+  document.getElementById('progress-txt').textContent = `${doneCount} / ${steps.length}`;
+
+  const list = document.getElementById('step-list');
+  list.innerHTML = '';
+  let foundCurrent = false;
+
+  steps.forEach(st => {
+    const li = document.createElement('li');
+    let cls = 'step-item';
+    if (st.done) cls += ' done';
+    else if (!foundCurrent) { cls += ' current'; foundCurrent = true; }
+    li.className = cls;
+    li.innerHTML = `<span>${st.label}</span><span>${st.done ? '✓' : '→'}</span>`;
+    li.onclick = () => { state.activeTab = st.tab; renderAll(); };
+    list.appendChild(li);
+  });
+}
+
+function renderStage() {
+  const sc = SCREENS.find(s => s.id === state.activeTab);
+  const img = document.getElementById('hmi-bg-img');
+  const svg = document.getElementById('hmi-svg-layer');
+  const layer = document.getElementById('hmi-controls-layer');
+
+  if (state.showRealPhoto) {
+    img.src = sc.img;
+    img.style.opacity = '1';
+  } else {
+    img.style.opacity = '0';
+  }
+
+  svg.innerHTML = '';
+  layer.innerHTML = '';
+
+  const addNode = (xPct, yPct, label, cls, onClick) => {
+    const el = document.createElement('div');
+    el.className = `hmi-node ${cls}`;
+    el.style.left = xPct + '%';
+    el.style.top = yPct + '%';
+    el.innerHTML = label;
+    el.onclick = onClick;
+    layer.appendChild(el);
+  };
+
+  const addFlow = (points, type = 'water') => {
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    poly.setAttribute('points', points);
+    poly.setAttribute('class', `pipe-flow ${type}`);
+    svg.appendChild(poly);
+  };
+
+  // 1. FRESH WATER (fresh_water.jpg)
+  if (state.activeTab === 'fresh_water') {
+    if (state.lubePumpOn) addFlow('670,485 110,485 110,395', 'water');
+    if (state.hpSealOn) addFlow('870,395 870,515', 'water');
+    if (state.tailCutterOn) addFlow('410,435 195,435 195,395', 'water');
+
+    addNode(67, 87, `108PP0321 Soğutma & Suction Yağlama<br>${state.lubePumpOn ? 'RUN (3.6 bar) - VANA AÇIK' : 'STOP (Makine Dönüş Şartı)'}`,
+      state.lubePumpOn ? 'state-green' : 'state-red pulse-hint', () => {
+        state.lubePumpOn = !state.lubePumpOn;
+        if (state.lubePumpOn) showToast('Soğutma & Suction Roll yağlama suyu (108PP0321) devreye alındı.', true);
+        renderAll();
+      });
+
+    addNode(82, 67, `LP Seal Water (108PPA601)<br>${state.lpSealOn ? 'RUN (3.6 bar)' : 'STOP'}`,
+      state.lpSealOn ? 'state-green' : 'state-red', () => {
+        state.lpSealOn = !state.lpSealOn; renderAll();
+      });
+
+    addNode(88, 67, `HP Fresh Seal (108PPB601)<br>${state.hpSealOn ? 'RUN (4.3 bar)' : 'STOP (Screen/FP Şartı)'}`,
+      state.hpSealOn ? 'state-green' : 'state-red pulse-hint', () => {
+        state.hpSealOn = !state.hpSealOn;
+        if (state.hpSealOn) showToast('HP Fresh Seal Water devrede. Screen ve Fan Pump izni açıldı.', true);
+        renderAll();
+      });
+
+    addNode(38, 73, `108PPC341 (Tail Cutter)<br>${state.tailCutterSelected === 'C' ? 'FAULT (ARIZA)' : 'DEVRE DIŞI'}`,
+      'state-red', () => showToast('108PPC341 arızada! Yedek pompa 108PPD341 için SEL butonuna basın.'));
+
+    addNode(42, 76, `SEL: ${state.tailCutterSelected === 'D' ? '108PPD341' : '108PPC341'}`,
+      state.tailCutterSelected === 'D' ? 'state-green' : 'state-blue', () => {
+        state.tailCutterSelected = 'D';
+        showToast('Yedek Tail Cutter pompası (108PPD341) seçildi.', true);
+        renderAll();
+      });
+
+    addNode(41, 82, `108PPD341 Tail Cutter (${state.tailCutterAuto ? 'AUTO' : 'MAN'})<br>${state.tailCutterOn ? 'RUN (6.9 bar)' : 'STOP (Hamur Sonrası)'}`,
+      state.tailCutterOn ? 'state-green' : (state.tailCutterAuto ? 'state-blue' : 'state-red'), () => {
+        if (!state.stockStarted) {
+          return showToast('INTERLOCK: Tail Cutter pompası en son hamur alındıktan sonra devreye alınabilir!');
+        }
+        if (state.tailCutterSelected !== 'D') {
+          return showToast('108PPC341 arızada! Önce SEL ile yedek pompa 108PPD341 seçin.');
+        }
+        state.tailCutterOn = !state.tailCutterOn;
+        if (state.tailCutterOn) showToast('Tail Cutter pompası (6.9 bar) devreye alındı.', true);
+        renderAll();
+      });
+  }
+
+  // 2. SIEMENS INLINE DRIVE (yanke_felt_start.jpg)
+  if (state.activeTab === 'siemens_drive') {
+    if (isMachineTurning()) addFlow('30,240 240,180 480,260 560,150', 'water');
+
+    addNode(21, 70, `Yankee 1 (Siemens Drive)<br>Mode: ${state.yankeeMode} | ${state.yankeeMode === 'STOP' ? 0 : state.speedSetpoint} m/dk`,
+      state.yankeeMode === 'STOP' ? 'state-red pulse-hint' : 'state-green', () => openSiemensFaceplate('yankee'));
+
+    addNode(48, 70, `Former Roll (Keçe & Elek)<br>Mode: ${state.formerMode} | ${state.formerMode === 'STOP' ? 0 : state.speedSetpoint} m/dk`,
+      state.formerMode === 'STOP' ? 'state-red' : 'state-green', () => openSiemensFaceplate('former'));
+
+    addNode(75, 34, `Speed Reference (OS Setpoint)<br>Hız: ${state.speedSetpoint} m/dk (Tıkla & Değiştir)`,
+      state.speedSetpoint > 0 ? 'state-green' : 'state-blue', () => openSpeedModal());
+
+    addNode(75, 70, `Reel Drum (Malsarıcı)<br>Mode: ${state.reelMode} | Draw: ${state.crepeSetpoint}%`,
+      state.reelMode === 'RUN' ? 'state-green' : 'state-gray', () => openSiemensFaceplate('reel'));
+  }
+
+  // 3. SHOWER WATER 1 (shower_water_1.jpg)
+  if (state.activeTab === 'shower_1') {
+    if (isShower1Active()) {
+      addFlow('430,250 430,315 585,315 585,510', 'water');
+      addFlow('635,345 635,195 730,195', 'water');
+    }
+    if (state.sw1ConsistencyOn) addFlow('445,455 150,455', 'water');
+    if (state.sw1WashingOn) addFlow('445,485 150,485', 'water');
+    if (state.sw1UtmPumpOn) addFlow('445,515 150,515', 'water');
+
+    addNode(91, 86, `SHOWER 1 SYSTEM<br>${state.shower1Started ? 'START VERİLDİ' : 'STOP (Start Ver)'}`,
+      state.shower1Started ? 'state-green' : 'state-red pulse-hint', () => {
+        state.shower1Started = !state.shower1Started;
+        if (state.shower1Started) {
+          if (isShower1Active()) showToast('Shower 1 aktif! Keçe & Elek >= 120 m/dk olduğu için pompalar girdi.', true);
+          else showToast('Shower 1 Start verildi. Keçe ve Elek 120 m/dk üzerine çıkınca pompalar devreye girecek.', true);
+        }
+        renderAll();
+      });
+
+    addNode(64, 62, `Ana CWW Duş Pompaları<br>${isShower1Active() ? 'RUN (Animasyon Aktif)' : 'BEKLİYOR (Start + >=120 m/dk)'}`,
+      isShower1Active() ? 'state-green' : 'state-red', () => {
+        if (!isShower1Active()) showToast('Şart: Sağ alttan START verilmeli ve Keçe + Elek >= 120 m/dk dönmeli.');
+      });
+
+    addNode(36, 80, `CWW Kesafet Suyu (108PP0151)<br>${state.sw1ConsistencyOn ? 'RUN (3.8 bar)' : 'MANUEL - START VER'}`,
+      state.sw1ConsistencyOn ? 'state-green' : 'state-blue', () => {
+        state.sw1ConsistencyOn = !state.sw1ConsistencyOn; renderAll();
+      });
+
+    addNode(44, 86, `CWW Washing (108PP0131)<br>${state.sw1WashingOn ? 'RUN (4.3 bar)' : 'MANUEL - START VER'}`,
+      state.sw1WashingOn ? 'state-green' : 'state-blue', () => {
+        state.sw1WashingOn = !state.sw1WashingOn; renderAll();
+      });
+
+    addNode(36, 92, `UTM / Broke Besleme (108PP0111)<br>${state.sw1UtmPumpOn ? 'RUN (1.5 bar)' : 'MANUEL - START VER'}`,
+      state.sw1UtmPumpOn ? 'state-green' : 'state-blue', () => {
+        state.sw1UtmPumpOn = !state.sw1UtmPumpOn; renderAll();
+      });
+  }
+
+  // 4. SHOWER WATER 2 (shower_water_2.jpg - Gerçek Koordinatlar)
+  if (state.activeTab === 'shower_2') {
+    if (isShower2AuxActive()) {
+      addFlow('235,170 235,280 140,280 140,420', 'water');
+      addFlow('445,170 445,350 545,350', 'water');
+    }
+    if (isNeedleShowerActive()) {
+      // 108PPB141 (kırmızı filtreli pompa) -> Elek ve Keçe iğneli duş hatları
+      addFlow('340,170 340,340 235,340 235,430', 'water');
+      addFlow('340,260 545,260 545,420', 'water');
+    }
+
+    // Üst orta kırmızı filtreli 33.7 / 50.0 bar pompa (108PPB141)
+    addNode(34, 29, `108PPB141 İğneli Duş (33.7/50 bar)<br>${isNeedleShowerActive() ? 'RUN (Akış Aktif)' : 'BLOKELİ (>400 m/dk + Osc ON)'}`,
+      isNeedleShowerActive() ? 'state-green' : 'state-red', () => {
+        if (!isShower2AuxActive()) return showToast('Makine hızı 400 m/dk üzerine çıkmalı!');
+        if (!state.wireOscOn && !state.feltOscOn) return showToast('INTERLOCK: Sağ üstteki WIRE veya FELT osilasyonları ON yapılmadan bu pompa girmez!');
+      });
+
+    // Diğer üst sıra yardımcı pompalar (>400 m/dk oto)
+    addNode(48, 22, `Yardımcı Duş Pompaları (>400 m/dk)<br>${isShower2AuxActive() ? 'RUN (Otomatik Devrede)' : 'BEKLİYOR (<=400 m/dk)'}`,
+      isShower2AuxActive() ? 'state-green' : 'state-gray', () => {});
+
+    // Sağ üst Oscillation HP Showers kutusundaki WIRE ve FELT ON butonları
+    addNode(79, 28, `WIRE OSC<br>${state.wireOscOn ? 'ON' : 'OFF'}`,
+      state.wireOscOn ? 'state-green' : 'state-red pulse-hint', () => {
+        state.wireOscOn = !state.wireOscOn;
+        if (isNeedleShowerActive()) showToast('WIRE Osilasyon ON ve hız >400 m/dk: Kırmızı filtreli iğneli duş pompası devreye girdi!', true);
+        renderAll();
+      });
+
+    addNode(85, 28, `FELT OSC<br>${state.feltOscOn ? 'ON' : 'OFF'}`,
+      state.feltOscOn ? 'state-green' : 'state-red pulse-hint', () => {
+        state.feltOscOn = !state.feltOscOn;
+        if (isNeedleShowerActive()) showToast('FELT Osilasyon ON ve hız >400 m/dk: Kırmızı filtreli iğneli duş pompası devreye girdi!', true);
+        renderAll();
+      });
+  }
+
+  // 5. COATING (coating.jpg)
+  if (state.activeTab === 'coating') {
+    if (state.coatingOn) {
+      addFlow('245,165 585,165 585,375', 'chem');
+      addFlow('245,395 565,395', 'chem');
+      addFlow('625,395 790,395 790,190 920,190', 'chem');
+    }
+
+    addNode(25, 29, `Coating Agent (136 g/dk)<br>${state.coatingOn ? 'RUN (AKTİF)' : 'STOP'}`,
+      state.coatingOn ? 'state-green' : 'state-red', () => {});
+
+    addNode(25, 49, `Modifier Agent<br>PASİF (0.0 g/dk)`, 'state-gray', () => {});
+
+    addNode(25, 70, `Release Agent (53 g/dk)<br>${state.coatingOn ? 'RUN (AKTİF)' : 'STOP'}`,
+      state.coatingOn ? 'state-green' : 'state-red', () => {});
+
+    addNode(25, 88, `Phosphate<br>PASİF`, 'state-gray', () => {});
+
+    addNode(78, 72, `Sprey Pompa 1 (162PP201)<br>${state.coatingOn ? 'RUN (OTO)' : 'HAZIR'}`,
+      'state-green', () => {});
+
+    addNode(84, 72, `Sprey Pompa 2 (162PP202)<br>${state.coatingOn ? 'RUN (YEŞİL)' : 'MANUEL (MAVİ)'}`,
+      state.coatingOn ? 'state-green' : 'state-blue', () => {});
+
+    addNode(90, 56, `COATING<br>${state.coatingOn ? 'RUNNING' : 'START'}`,
+      state.coatingOn ? 'state-green' : 'state-blue pulse-hint', () => {
+        state.coatingOn = !state.coatingOn;
+        if (state.coatingOn) showToast('Coating Start verildi: Mavi pompa (162PP202) ve kimyasal dozaj pompaları yeşile döndü!', true);
+        renderAll();
+      });
+  }
+
+  // 6. RASPALAR (raspalar.jpg)
+  if (state.activeTab === 'raspalar') {
+    const canPressRaspa = (state.yankeeMode !== 'STOP') && state.coatingOn;
+
+    addNode(83, 72, `Kesme Raspası (Üst)<br>${state.raspaKesme ? 'BASILI (YÜKLÜ)' : 'AÇIK (BOŞTA)'}`,
+      state.raspaKesme ? 'state-green' : 'state-red', () => toggleRaspa('raspaKesme', 'Kesme Raspası'));
+
+    addNode(83, 81, `Krep Raspası (Orta)<br>${state.raspaKrep ? 'BASILI (YÜKLÜ)' : 'AÇIK (BOŞTA)'}`,
+      state.raspaKrep ? 'state-green' : 'state-red', () => toggleRaspa('raspaKrep', 'Krep Raspası'));
+
+    addNode(83, 90, `Temizleme Raspası (Alt)<br>${state.raspaTemizleme ? 'BASILI (YÜKLÜ)' : 'AÇIK (BOŞTA)'}`,
+      state.raspaTemizleme ? 'state-green' : 'state-red', () => toggleRaspa('raspaTemizleme', 'Temizleme Raspası'));
+
+    addNode(54, 24, `Raspa İzin Durumu<br>Yankee: ${state.yankeeMode} | Coating: ${state.coatingOn ? 'ON' : 'OFF'}`,
+      canPressRaspa ? 'state-green' : 'state-red', () => {});
+  }
+
+  // 7. VISCONIP PRES (visconip.jpg - Gerçek Koordinatlar)
+  if (state.activeTab === 'press') {
+    // Üst sol Linear Load Control içindeki A, B, C reçete butonları
+    ['A', 'B', 'C'].forEach((opt, idx) => {
+      addNode(33 + idx * 2.6, 32, `${opt}`,
+        state.pressRecipe === opt ? 'state-green' : 'state-gray', () => {
+          state.pressRecipe = opt; renderAll();
+        });
+    });
+
+    // Sol alt dikey Load / Close / Open sütunu
+    addNode(16, 81, `LOAD`, state.pressState === 'LOADED' ? 'state-green' : 'state-blue', () => {
+      if (!checkPressInterlocks()) return;
+      if (state.pressState !== 'CLOSED') return showToast('Önce CLOSE butonuna basarak presi kapatmalısınız!');
+      state.pressState = 'LOADED';
+      showToast(`Visconip Pres Reçete ${state.pressRecipe} ile yüklendi (LOAD)!`, true);
+      renderAll();
+    });
+
+    addNode(16, 84.5, `CLOSE`, state.pressState === 'CLOSED' || state.pressState === 'LOADED' ? 'state-green' : 'state-blue', () => {
+      if (!checkPressInterlocks()) return;
+      state.pressState = 'CLOSED';
+      showToast('Visconip Pres kapatıldı (CLOSE). Şimdi LOAD yapabilirsiniz.', true);
+      renderAll();
+    });
+
+    addNode(16, 88, `OPEN`, state.pressState === 'OPEN' ? 'state-green' : 'state-gray', () => {
+      state.pressState = 'OPEN'; renderAll();
+    });
+
+    addNode(50, 50, `VISCONIP PRES: ${state.pressState} (Reçete ${state.pressRecipe})`,
+      state.pressState === 'LOADED' ? 'state-green' : (state.pressState === 'CLOSED' ? 'state-blue' : 'state-red'), () => {});
+  }
+
+  // 8. UTM PULPER (utm.jpg - Gerçek Koordinatlar)
+  if (state.activeTab === 'utm') {
+    if (state.utmRunning) {
+      // UTM Pulper -> Transfer Pompaları -> Sağdaki Broke Chest / Tower hattı
+      addFlow('375,385 375,420 555,420 775,420 775,215 895,215', 'stock');
+      addFlow('335,420 150,420 150,210 355,210 355,270', 'stock');
+    }
+
+    // UTM Pulper karıştırıcı (merkez)
+    addNode(45, 64, `UTM Pulper Karıştırıcı<br>${state.utmRunning ? 'RUN (KARIŞTIRIYOR)' : 'STOP'}`,
+      state.utmRunning ? 'state-green' : 'state-red', () => {});
+
+    // Alt transfer pompaları
+    addNode(34, 75, `Pompa 1<br>${state.utmRunning ? 'RUN' : 'STOP'}`,
+      state.utmRunning ? 'state-green' : 'state-red', () => {});
+
+    addNode(54, 75, `Pompa 2<br>${state.utmRunning ? 'RUN' : 'STOP'}`,
+      state.utmRunning ? 'state-green' : 'state-red', () => {});
+
+    // Sağ alt köşedeki gerçek START butonu
+    addNode(91, 85, `START<br>${state.utmRunning ? 'DEVREDE' : 'BAS'}`,
+      state.utmRunning ? 'state-green' : 'state-blue pulse-hint', () => {
+        state.utmRunning = !state.utmRunning;
+        if (state.utmRunning) showToast('UTM Pulper karıştırıcı ve transfer pompaları devreye girdi, akış başladı!', true);
+        renderAll();
+      });
+  }
+
+  // 9. DILUTION (dilition.jpg)
+  if (state.activeTab === 'dilution') {
+    if (state.dilPumpOn) {
+      addFlow('115,350 470,350 470,445 700,445 700,320 830,320', 'stock');
+      addFlow('830,320 830,210 180,210', 'stock');
+    }
+
+    addNode(11, 83, `SEQCP / SEQFLUSH<br>${state.dilBlockReset ? 'RESET TAMAM' : 'Seq Arızada (Tıkla Reset)'}`,
+      state.dilBlockReset ? 'state-green' : 'state-green pulse-hint', () => {
+        state.dilBlockReset = true;
+        showToast('Sol sekans arızası sıfırlandı. Şimdi sağdaki RESET SEQ butonuna basın.', true);
+        renderAll();
+      });
+
+    addNode(35, 87, `RESET SEQ<br>${state.dilSeqReset ? 'SEQ READY (HAZIR)' : 'RESET BEKLİYOR'}`,
+      state.dilSeqReset ? 'state-white' : 'state-blue', () => {
+        if (!state.dilBlockReset) return showToast('Önce sol alttaki yeşil sekans bloğuna tıklayıp Reset yapın!');
+        state.dilSeqReset = true;
+        showToast('Sekans hazır (SEQ READY)! START SEQ izni açıldı.', true);
+        renderAll();
+      });
+
+    addNode(35, 81, `START SEQ<br>${state.dilStarted ? 'RUNNING' : 'START'}`,
+      state.dilStarted ? 'state-green' : (state.dilSeqReset ? 'state-blue pulse-hint' : 'state-gray'), () => {
+        if (!state.dilSeqReset) return showToast('Start izni için önce sekans resetlerini tamamlayın!');
+        if (state.dilStarted) return;
+        state.dilStarted = true;
+        state.dilScreenOn = true;
+        showToast('Dilution Screen (Elek) devreye girdi. 2.5 sn sonra pompa devreye girecek...', true);
+        renderAll();
+        setTimeout(() => {
+          state.dilPumpOn = true;
+          showToast('Dilution Pompası (204PP211) devreye girdi ve akış başladı!', true);
+          renderAll();
+        }, 2500);
+      });
+
+    addNode(82, 56, `Dilution Screen (Elek)<br>${state.dilScreenOn ? 'RUN (YEŞİL)' : 'STOP'}`,
+      state.dilScreenOn ? 'state-green' : 'state-red', () => {});
+
+    addNode(60, 79, `Dilution Pompası (204PP211)<br>${state.dilPumpOn ? 'RUN (YEŞİL)' : 'STOP'}`,
+      state.dilPumpOn ? 'state-green' : 'state-red', () => {});
+  }
+
+  // 10. FAN PUMPS & 2 KADEMELİ HAMUR START (fan_pomp.jpg)
+  if (state.activeTab === 'fan_pumps') {
+    if (state.fpSeqStep >= 2) {
+      addFlow('110,275 390,275 390,335 630,335 630,275 900,275', 'stock');
+      addFlow('110,400 480,400 480,435 680,435 680,320 900,320', 'stock');
+    }
+
+    addNode(10, 74, `2A8SEQ_GRP<br>${state.fpBlock1Reset ? 'RESET OK' : 'STOP (Tıkla Reset)'}`,
+      state.fpBlock1Reset ? 'state-green' : 'state-green pulse-hint', () => {
+        state.fpBlock1Reset = true;
+        showToast('1. Blok (2A8SEQ_GRP) resetlendi. Altındaki bloğu resetleyin.', true);
+        renderAll();
+      });
+
+    addNode(10, 84, `SEQ_2A8GR1<br>${state.fpBlock2Reset ? 'RESET OK' : 'STOP (Tıkla Reset)'}`,
+      state.fpBlock2Reset ? 'state-green' : 'state-green', () => {
+        if (!state.fpBlock1Reset) return showToast('Önce üstteki 2A8SEQ_GRP bloğunu resetleyin!');
+        state.fpBlock2Reset = true;
+        showToast('2. Blok resetlendi! Kırmızı START/STOP butonundan start verebilirsiniz.', true);
+        renderAll();
+      });
+
+    addNode(50, 78, `1. Sekans: Elekler & Ana Fan Pump<br>${state.fpSeqStep >= 1 ? 'TAMAM (BEYAZ)' : 'BEKLİYOR'}`,
+      state.fpSeqStep >= 1 ? 'state-white' : 'state-blue', () => {});
+    addNode(50, 83, `2. Sekans: Elek Çıkış Pompaları<br>${state.fpSeqStep >= 2 ? 'TAMAM (BEYAZ)' : 'BEKLİYOR'}`,
+      state.fpSeqStep >= 2 ? 'state-white' : 'state-blue', () => {});
+    addNode(50, 88, `3. Sekans: Jet Hızı Yakalandı<br>${state.fpSeqStep >= 3 ? 'TAMAM (BEYAZ)' : 'BEKLİYOR'}`,
+      state.fpSeqStep >= 3 ? 'state-white' : 'state-blue', () => {});
+
+    addNode(22, 82, `FAN PUMPS<br>${state.fpSeqStep > 0 ? 'SEQUENCE RUNNING' : 'START / STOP'}`,
+      state.fpSeqStep > 0 ? 'state-green' : 'state-red', () => {
+        if (!state.hpSealOn) return showToast('INTERLOCK: Fresh Water sayfasından HP Fresh Seal Water (108PPB601) açılmadan Screen ve Fan Pump başlatılamaz!');
+        if (!state.fpBlock1Reset || !state.fpBlock2Reset) return showToast('Önce Silo altındaki iki yeşil sekans bloğuna tıklayıp Reset yapın!');
+        if (state.fpSeqStep > 0) return;
+
+        state.fpSeqStep = 1;
+        showToast('1. Sekans (Beyaz): Elekler ve ana Fan Pompalar devrede...', true);
+        renderAll();
+
+        setTimeout(() => {
+          state.fpSeqStep = 2;
+          showToast('2. Sekans (Beyaz): Elek çıkış pompaları devreye girdi, akış başladı...', true);
+          renderAll();
+        }, 2000);
+
+        setTimeout(() => {
+          state.fpSeqStep = 3;
+          showToast('3. Sekans (Beyaz): Jet hızları yakalandı! FAN PUMPS NORMAL butonuna basın.', true);
+          renderAll();
+        }, 4000);
+      });
+
+    addNode(22, 89, `FAN PUMPS NORMAL<br>${state.fpNormalConfirmed ? 'ONAYLANDI' : 'TIKLA & ONAYLA'}`,
+      state.fpNormalConfirmed ? 'state-green' : (state.fpSeqStep === 3 ? 'state-white pulse-hint' : 'state-gray'), () => {
+        if (state.fpSeqStep < 3) return showToast('3. Sekans tamamlanmadan FAN PUMPS NORMAL onaylanamaz!');
+        state.fpNormalConfirmed = true;
+        showToast('Fan Pompalar normal! Şimdi Hood sıcaklıklarını 300 °C yapıp Hamur Alabilirsiniz.', true);
+        renderAll();
+      });
+
+    addNode(88, 86, `HAMUR (STOCK)<br>${state.stockStarted ? 'HAMUR ALINIYOR (ON)' : 'START / STOP (2 Kademe)'}`,
+      state.stockStarted ? 'state-green' : 'state-red', () => openStockConfirmModal());
+  }
+
+  // 11. HOOD (hood.jpg)
+  if (state.activeTab === 'hood') {
+    addNode(38, 63, `Wet End Sıcaklık (Yaş Kısım)<br>${state.wetHoodTemp} °C (Tıkla 300 Yap)`,
+      state.wetHoodTemp >= 300 ? 'state-green' : 'state-blue', () => {
+        state.wetHoodTemp = 300;
+        showToast('Yaş kısım (Wet End) devreye giriş sıcaklığı 300 °C ayarlandı.', true);
+        renderAll();
+      });
+
+    addNode(75, 63, `Dry End Sıcaklık (Kuru Kısım)<br>${state.dryHoodTemp} °C (Tıkla 300 Yap)`,
+      state.dryHoodTemp >= 300 ? 'state-green' : 'state-blue', () => {
+        state.dryHoodTemp = 300;
+        showToast('Kuru kısım (Dry End) devreye giriş sıcaklığı 300 °C ayarlandı.', true);
+        renderAll();
+      });
+
+    addNode(31, 86, `Wet End Air Cap (Yaş Hood)<br>${state.wetHoodClosed ? 'CLOSED (KAPALI)' : 'OPEN (Hamur Sonrası Kapat)'}`,
+      state.wetHoodClosed ? 'state-green' : 'state-red', () => {
+        if (!state.stockStarted) return showToast('INTERLOCK: Hamur alınmadan Hood kapatılamaz!');
+        state.wetHoodClosed = true;
+        showToast('Önce Yaş Kısım (Wet End) Hood kapatıldı! Şimdi Kuru Kısmı kapatabilirsiniz.', true);
+        renderAll();
+      });
+
+    addNode(72, 86, `Dry End Air Cap (Kuru Hood)<br>${state.dryHoodClosed ? 'CLOSED (KAPALI)' : 'OPEN (Önce Yaş Kısım)'}`,
+      state.dryHoodClosed ? 'state-green' : 'state-red', () => {
+        if (!state.stockStarted) return showToast('INTERLOCK: Hamur alınmadan Hood kapatılamaz!');
+        if (!state.wetHoodClosed) return showToast('INTERLOCK: Önce sol taraftaki Yaş Kısım (Wet End) Hood kapatılmalıdır!');
+        state.dryHoodClosed = true;
+        showToast('Kuru Kısım (Dry End) Hood kapatıldı! QCS üzerinden 1200 -> 1400 L/dk çıkabilirsiniz.', true);
+        renderAll();
+      });
+  }
+
+  // 12. QCS (qcs.jpg)
+  if (state.activeTab === 'qcs') {
+    addNode(51, 22, `Stock Flow L.F. [M - Manuel]<br>SP: ${state.stockFlowLF} L/dk (Tıkla Ayarla)`,
+      state.stockFlowLF >= 1000 ? 'state-green' : 'state-blue', () => stepStockFlow('LF'));
+
+    addNode(51, 28, `Stock Flow S.F. [M - Manuel]<br>SP: ${state.stockFlowSF} L/dk (Tıkla Ayarla)`,
+      state.stockFlowSF >= 1000 ? 'state-green' : 'state-blue', () => stepStockFlow('SF'));
+  }
+
+  // 13. MALSARICI (reel_drum_start.jpg)
+  if (state.activeTab === 'reel_drum') {
+    if (state.reelMode === 'RUN') addFlow('650,260 880,260', 'stock');
+    addNode(81, 45, `Reel Drum (Malsarıcı)<br>Mode: ${state.reelMode} (Tıkla & ... Menü Aç)`,
+      state.reelMode === 'RUN' ? 'state-green' : 'state-blue pulse-hint', () => openSiemensFaceplate('reel'));
+  }
+}
+
+function toggleRaspa(key, name) {
+  if (state.yankeeMode === 'STOP') return showToast('INTERLOCK: Yankee silindiri dönmeden (Crawl/Run) raspa basılamaz!');
+  if (!state.coatingOn) return showToast('INTERLOCK: Yankee Coating açık olmadan raspa basılamaz!');
+  state[key] = !state[key];
+  showToast(`${name} ${state[key] ? 'basıldı (yüklendi)' : 'açıldı (boşa alındı)'}.`, true);
+  renderAll();
+}
+
+function checkPressInterlocks() {
+  if (!isMachineTurning()) { showToast('INTERLOCK: Keçe ve Elek dönüyor olmalıdır!'); return false; }
+  if (state.speedSetpoint < 700) { showToast('INTERLOCK: Makine hızı en az 700 m/dk olmalıdır!'); return false; }
+  if (getRaspaCount() < 2) { showToast('INTERLOCK: Raspalardan en az 2 tanesi basılı olmalıdır!'); return false; }
+  if (!state.coatingOn) { showToast('INTERLOCK: Yankee Coating açık olmalıdır!'); return false; }
+  return true;
+}
+
+function stepStockFlow(type) {
+  if (!state.stockStarted) return showToast('Önce Fan Pumps sayfasından 2 kademeli Start ile hamuru alın!');
+  const cur = type === 'LF' ? state.stockFlowLF : state.stockFlowSF;
+  let next = 1000;
+  if (cur === 1000) {
+    if (!state.wetHoodClosed || !state.dryHoodClosed) {
+      return showToast('1200 L/dk çıkmadan önce Hood (Yaş ve Kuru kısım) kapatılmalıdır!');
+    }
+    next = 1200;
+  } else if (cur === 1200) {
+    next = 1400;
+  } else if (cur === 1400) {
+    next = 1000;
+  }
+  if (type === 'LF') state.stockFlowLF = next;
+  else state.stockFlowSF = next;
+  showToast(`Stock Flow ${type} (Manuel M) Setpoint: ${next} L/dk ayarlandı.`, true);
+  renderAll();
+}
+
+function openSiemensFaceplate(target) {
+  const modal = document.getElementById('modal-backdrop');
+  const title = document.getElementById('fp-title');
+  const body = document.getElementById('fp-body');
+
+  const names = { yankee: 'YANKEE 1 (327VM211)', former: 'FORMER ROLL / KEÇE (327VM202)', reel: 'REEL DRUM / MALSARICI (327VM321)' };
+  const currentMode = target === 'yankee' ? state.yankeeMode : (target === 'former' ? state.formerMode : state.reelMode);
+
+  title.textContent = names[target];
+  body.innerHTML = `
+    <div class="fp-row">
+      <span>Mode:</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <div class="fp-val-box">${currentMode}</div>
+        <button class="fp-dots-btn" onclick="document.getElementById('fp-exec').classList.toggle('visible')">...</button>
+      </div>
+    </div>
+    <div class="fp-row">
+      <span>Setpoint:</span>
+      <div class="fp-val-box">${currentMode === 'STOP' ? 0 : state.speedSetpoint} m/dk</div>
+    </div>
+    <div class="fp-exec-panel visible" id="fp-exec">
+      <button class="fp-cmd-btn ${currentMode==='RUN'?'active-cmd':''}" onclick="setDriveMode('${target}','RUN')">Run</button>
+      <button class="fp-cmd-btn ${currentMode==='CRAWL'?'active-cmd':''}" onclick="setDriveMode('${target}','CRAWL')">Crawl</button>
+      <button class="fp-cmd-btn ${currentMode==='STOP'?'active-cmd':''}" onclick="setDriveMode('${target}','STOP')">Stop</button>
+    </div>
+  `;
+  modal.classList.add('open');
+}
+
+function setDriveMode(target, mode) {
+  if (mode !== 'STOP') {
+    if (!state.lubePumpOn) {
+      return showToast('INTERLOCK: Fresh Water sayfasından Soğutma & Suction Roll yağlama suyu (108PP0321) açılmadan makine döndürülemez!');
+    }
+    if (target === 'former' && state.yankeeMode === 'STOP') {
+      return showToast('INTERLOCK: Önce Yankee 1 döndürülmelidir (Crawl veya Run)!');
+    }
+    if (target === 'reel' && !state.stockStarted) {
+      return showToast('INTERLOCK: Malsarıcı (Reel Drum) en son hamur alındıktan sonra döndürülebilir!');
+    }
+  }
+
+  if (target === 'yankee') state.yankeeMode = mode;
+  if (target === 'former') state.formerMode = mode;
+  if (target === 'reel') state.reelMode = mode;
+
+  if (mode !== 'STOP' && state.speedSetpoint === 0) {
+    state.speedSetpoint = mode === 'CRAWL' ? 120 : 450;
+  }
+  forceCloseModal();
+  showToast(`${target.toUpperCase()} modu ${mode} konumuna alındı.`, true);
+  renderAll();
+}
+
+function openSpeedModal() {
+  const modal = document.getElementById('modal-backdrop');
+  document.getElementById('fp-title').textContent = 'SPEED REFERENCE (OS SETPOINT)';
+  document.getElementById('fp-body').innerHTML = `
+    <div class="fp-row">
+      <span>Mevcut Hız:</span>
+      <div class="fp-val-box">${state.speedSetpoint} m/dk</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="fp-cmd-btn" onclick="setSpeed(120)">120 m/dk (Duş Eşiği)</button>
+      <button class="fp-cmd-btn" onclick="setSpeed(450)">450 m/dk (>400 İğneli)</button>
+      <button class="fp-cmd-btn" onclick="setSpeed(700)">700 m/dk (Pres Eşiği)</button>
+      <button class="fp-cmd-btn" onclick="setSpeed(1850)">1850 m/dk (İşletme)</button>
+    </div>
+  `;
+  modal.classList.add('open');
+}
+
+function setSpeed(val) {
+  if (!isMachineTurning()) return showToast('Hız vermeden önce Yankee ve Formasyon tahriklerini Crawl/Run yapın!');
+  state.speedSetpoint = val;
+  forceCloseModal();
+  showToast(`Makine hızı ${val} m/dk olarak ayarlandı.`, true);
+  renderAll();
+}
+
+function openStockConfirmModal() {
+  if (!state.utmRunning) return showToast('INTERLOCK: Hamur almadan önce UTM Pulper sayfasından Start verilmelidir!');
+  if (!state.dilPumpOn) return showToast('INTERLOCK: Dilution sistemi devreye alınmadan hamur alınamaz!');
+  if (!state.fpNormalConfirmed) return showToast('INTERLOCK: Fan Pumps Normal onayı tamamlanmadan hamur alınamaz!');
+  if (state.pressState !== 'LOADED') return showToast('INTERLOCK: Visconip Pres yüklenmeden (LOAD) hamur alınamaz!');
+
+  const modal = document.getElementById('modal-backdrop');
+  document.getElementById('fp-title').textContent = 'STOCK (HAMUR) START / STOP';
+  document.getElementById('fp-body').innerHTML = `
+    <div style="font-size:12px;color:#18181b;">Hamur alma sekansını başlatmak için onay verin:</div>
+    <div class="fp-exec-panel visible">
+      <button class="fp-cmd-btn active-cmd" onclick="confirmStockStart(true)">START (Hamur Al)</button>
+      <button class="fp-cmd-btn" onclick="confirmStockStart(false)">STOP</button>
+    </div>
+  `;
+  modal.classList.add('open');
+}
+
+function confirmStockStart(on) {
+  state.stockStarted = on;
+  forceCloseModal();
+  if (on) {
+    showToast('HAMUR ALINDI! Şimdi QCS\'ten 1000 L girin, Hood\'u (Yaş->Kuru) kapatın, Tail Cutter ve Malsarıcıyı açın.', true);
+  }
+  renderAll();
+}
+
+function closeModal(e) { if (e.target.id === 'modal-backdrop') forceCloseModal(); }
+function forceCloseModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+</script>
+</body>
+</html>
