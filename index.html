@@ -191,24 +191,24 @@
   }
   .motor-wrap:hover { transform: translate(-50%, -50%) scale(1.12); z-index: 20; }
   .motor-circle {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     border: 2.5px solid #0f172a;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 14px;
+    font-size: 13.5px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.75);
   }
   .motor-tag {
     margin-top: 2px;
     background: rgba(15, 23, 42, 0.88);
     color: #f8fafc;
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 700;
-    padding: 1px 5px;
+    padding: 1px 4px;
     border-radius: 3px;
     white-space: nowrap;
     border: 1px solid rgba(148, 163, 184, 0.4);
@@ -232,13 +232,11 @@
   .hmi-btn:hover { transform: translate(-50%, -50%) scale(1.07); z-index: 20; }
 
   /* MOTOR & KUTU RENK STANDARTLARI */
-  /* Çalışmayan motor: İçi boş / açık yeşil */
   .motor-hollow-green {
-    background: rgba(220, 252, 231, 0.88);
+    background: rgba(220, 252, 231, 0.9);
     color: #14532d;
     border-color: #16a34a;
   }
-  /* Çalışan motor: İçi dolu koyu yeşil */
   .state-green {
     background: #16a34a;
     color: #fff;
@@ -401,7 +399,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// 15 Ekran
 const SCREENS = [
   { id: 'fresh_water', title: '1. Fresh Water', img: 'fresh_water.jpg' },
   { id: 'siemens_drive', title: '2. Siemens Drive', img: 'yanke_felt_start.jpg' },
@@ -426,9 +423,9 @@ const initialState = () => ({
   tutorMode: true,
 
   // Fresh Water
-  feltCoolingWaterOn: false,  // 108PP0321
+  feltCoolingWaterOn: false,
   lpSealOn: true,
-  hpSealOn: false,            // 108PPB601
+  hpSealOn: false,
   tailCutterSelected: 'C',
   tailCutterOn: false,
 
@@ -440,9 +437,9 @@ const initialState = () => ({
   runSpeedSetpoint: 120,
   reelMode: 'STOP',
 
-  // Turbo Blower (5 motor kademeli kalkış)
+  // Turbo Blower
   tbStarting: false,
-  tbStage: 0,                 // 0..5
+  tbStage: 0,
 
   // Shower Water 1 & 2
   sw1ShowerPumpOn: false,
@@ -466,7 +463,7 @@ const initialState = () => ({
   // UTM
   utmRunning: false,
 
-  // Dilution (2 Aşamalı Reset -> Sol Alt START / STOP)
+  // Dilution
   dilBlk1Clicked: false,
   dilRst1Done: false,
   dilBlk2Clicked: false,
@@ -474,15 +471,15 @@ const initialState = () => ({
   dilScreenOn: false,
   dilPumpOn: false,
 
-  // Fan Pumps (2 Aşamalı Reset -> FAN PUMPS START -> Sekans 1-2-3 Mavi -> 6 Motor -> FAN PUMPS NORMAL)
+  // Fan Pumps
   fpBlk1Clicked: false,
   fpRst1Done: false,
   fpBlk2Clicked: false,
   fpRst2Done: false,
-  fpSeqStep: 0,               // 0..3
+  fpSeqStep: 0,
   fpNormalConfirmed: false,
 
-  // Hood (Pud), Stock On, QCS, Kağıt Bağlama
+  // Hood (Pud), Stock On, QCS, Kağıt Bağlama (1100 m/dk)
   wetHoodTemp: 200,
   dryHoodTemp: 200,
   wetHoodClosed: false,
@@ -490,14 +487,14 @@ const initialState = () => ({
   stockStarted: false,
   stockFlowLF: 0,
   stockFlowSF: 0,
-  paperThreaded: false        // Son aşama: Kağıdı Bağla
+  paperThreaded: false
 });
 
 let state = initialState();
 let timers = [];
 
 window.onload = () => {
-  addLog('TM01 Devreye Alma Simülasyonu hazır. Çalışmayan motorlar içi boş açık yeşil, çalışanlar koyu yeşil görünür.', 'info');
+  addLog('TM01 Devreye Alma Simülasyonu hazır.', 'info');
   renderAll();
 };
 
@@ -785,9 +782,9 @@ function getSteps() {
     },
     {
       tab: 'reel_drum',
-      targetKey: state.reelMode !== 'RUN' ? 'reel_motor' : (!state.tailCutterOn ? 'go_tail' : (state.stockFlowLF < 1400 || state.stockFlowSF < 1400 ? 'go_qcs' : (spd < 1850 ? 'go_spd' : 'bind_paper'))),
-      label: '18. Malsarıcı (Crawl->Run), 1400 L/dk, 1850 m/dk & KAĞIDI BAĞLA',
-      hint: 'Malsarıcıyı (Crawl -> Run) açın, Fresh Water\'dan Tail Cutter\'ı başlatın, QCS\'i 1400 L/dk, hızı 1850 m/dk yapıp "KAĞIDI BAĞLA"ya basın!',
+      targetKey: state.reelMode !== 'RUN' ? 'reel_motor' : (!state.tailCutterOn ? 'go_tail' : (state.stockFlowLF < 1400 || state.stockFlowSF < 1400 ? 'go_qcs' : 'bind_paper')),
+      label: '18. Malsarıcı (Crawl->Run), 1400 L/dk & KAĞIDI BAĞLA (1100 m/dk)',
+      hint: 'Malsarıcıyı (Crawl -> Run) açın, Fresh Water\'dan Tail Cutter\'ı başlatın, QCS\'i 1400 L/dk yapın ve 1100 m/dk hızda "KAĞIDI BAĞLA"ya basın!',
       done: state.paperThreaded
     }
   ];
@@ -864,7 +861,7 @@ function renderTutorBanner() {
 
   const next = getNextStep();
   if (!next) {
-    txt.textContent = 'TEBRİKLER! Kağıt bağlandı ve TM01 Devreye Alma prosedürünün tamamı başarıyla bitirildi.';
+    txt.textContent = 'TEBRİKLER! Kağıt 1100 m/dk hızda bağlandı ve TM01 Devreye Alma prosedürü başarıyla tamamlandı.';
     goBtn.style.display = 'none';
     return;
   }
@@ -1252,14 +1249,13 @@ function renderStage() {
       }, 'utm_start');
   }
 
-  // 10. DILUTION (dilition.jpg - 2 Aşamalı Reset -> "Sequence Arızada" -> Sol Alt START / STOP; START SEQ yok)
+  // 10. DILUTION (dilition.jpg)
   if (state.activeTab === 'dilution') {
     if (state.dilPumpOn) {
       addFlow('115,350 470,350 470,445 700,445 700,320 830,320', 'stock');
       addFlow('830,320 830,210 180,210', 'stock');
     }
 
-    // 1. Kare (Sol)
     addBtn(9, 77, `${state.dilRst1Done ? '204SEQ_1 [OK]' : '204SEQ_1'}`,
       state.dilRst1Done ? 'state-green' : 'state-red', () => {
         state.dilBlk1Clicked = true;
@@ -1274,7 +1270,6 @@ function renderStage() {
       }, 'dil_r1');
     }
 
-    // 2. Kare (Sağ) -> Reset atıldığında "Sequence Arızada" yazar
     addBtn(21, 77, `${state.dilRst2Done ? 'Sequence Arızada' : '204SEQ_2'}`,
       state.dilRst2Done ? 'state-green' : 'state-red', () => {
         if (!state.dilRst1Done) return showToast('Önce soldaki 1. kareyi resetleyin!');
@@ -1290,7 +1285,6 @@ function renderStage() {
       }, 'dil_r2');
     }
 
-    // Sol alt yeşil blokların altındaki START / STOP
     addBtn(15, 90, `START / STOP<br>${state.dilPumpOn ? '(RUNNING)' : '(STOP)'}`,
       state.dilPumpOn ? 'state-green' : 'state-blue', () => {
         if (!state.dilRst1Done || !state.dilRst2Done) return showToast('Önce yukarıdaki iki reset karesini tamamlayın!');
@@ -1315,14 +1309,13 @@ function renderStage() {
     addMotor(60, 79, `204PP211 Pompa`, state.dilPumpOn, () => {});
   }
 
-  // 11. FAN PUMPS (fan_pomp.jpg - 2 Blok Reset + 6 Motor İkon Üstünde + 1-2-3. Sekans Beyaz->Mavi + Fan Pump Normal)
+  // 11. FAN PUMPS (fan_pomp.jpg - İkon Üstü Hassas Yerleşim: Sikrinler + Solundaki Fan Pumplar + Sağındaki Yuvarlak Geri Dönüş Motorları)
   if (state.activeTab === 'fan_pumps') {
     if (state.fpSeqStep >= 3) {
-      addFlow('470,490 770,490 770,320 845,320', 'stock');
-      addFlow('470,530 795,530 795,430 845,430', 'stock');
+      addFlow('720,270 845,270 845,160 925,160', 'stock');
+      addFlow('720,310 845,310 845,230 925,230', 'stock');
     }
 
-    // Sol alt 1. ve 2. Blok Reset (Ekstra yazı yok, sadece tıklayıp RESET)
     addBtn(9, 75, `2A8SEQ_GRP`,
       state.fpRst1Done ? 'state-green' : 'state-red', () => {
         state.fpBlk1Clicked = true;
@@ -1351,47 +1344,42 @@ function renderStage() {
       }, 'fp_r2');
     }
 
-    // 6 ADET MOTOR (Tam kendi ikonlarının üzerinde; duruşta içi boş açık yeşil -> çalışınca içi dolu koyu yeşil)
-    // 1. Sekans: En sağda altındaki LF / SF yazan 2 Screen (Sikrin) motoru
-    addMotor(84.5, 31, `LF Screen`, state.fpSeqStep >= 1, () => {});
-    addMotor(84.5, 42, `SF Screen`, state.fpSeqStep >= 1, () => {});
+    // 1. Sekans: Üzerinde LF ve SF yazan elek/sikrin ikonlarının tam üzeri
+    addMotor(84.5, 28, `LF Screen`, state.fpSeqStep >= 1, () => {});
+    addMotor(84.5, 41, `SF Screen`, state.fpSeqStep >= 1, () => {});
 
-    // 2. Sekans: Screen'lerin sol altındaki 2 büyük Ana Fan Pump motoru
-    addMotor(47, 48, `Ana Fan Pump 1`, state.fpSeqStep >= 2, () => {});
-    addMotor(47, 54, `Ana Fan Pump 2`, state.fpSeqStep >= 2, () => {});
+    // 2. Sekans: Sikrinlerin hemen solundaki ilk iki yeşil pompa ikonunun tam üzeri
+    addMotor(72, 48, `Ana Fan Pump 1`, state.fpSeqStep >= 2, () => {});
+    addMotor(72, 55, `Ana Fan Pump 2`, state.fpSeqStep >= 2, () => {});
 
-    // 3. Sekans: Screen'lerin sağındaki 2 küçük Geri Dönüş pompası
-    addMotor(92, 31, `Geri Dönüş 1`, state.fpSeqStep >= 3, () => {});
-    addMotor(92, 42, `Geri Dönüş 2`, state.fpSeqStep >= 3, () => {});
+    // 3. Sekans: Sikrinlerin hemen sağında altlı üstlü duran iki yuvarlak yeşil geri dönüş motorunun tam üzeri
+    addMotor(92.5, 28, `Geri Dönüş 1`, state.fpSeqStep >= 3, () => {});
+    addMotor(92.5, 41, `Geri Dönüş 2`, state.fpSeqStep >= 3, () => {});
 
-    // Ortadaki 3 Sekans Kutusu (Başlangıçta içi boş BEYAZ -> Sırayla MAVİ)
+    // Ortadaki 3 Sekans Kutusu (İçi boş beyaz -> Sırayla Mavi)
     addBtn(49, 77, `1. Sekans`, state.fpSeqStep >= 1 ? 'state-blue' : 'state-white', () => {});
     addBtn(49, 82, `2. Sekans`, state.fpSeqStep >= 2 ? 'state-blue' : 'state-white', () => {});
     addBtn(49, 87, `3. Sekans`, state.fpSeqStep >= 3 ? 'state-blue' : 'state-white', () => {});
 
-    // Fan Pump Start & Fan Pump Normal
     addBtn(25, 80, `FAN PUMPS<br>${state.fpSeqStep > 0 ? 'RUNNING' : 'START'}`,
       state.fpSeqStep > 0 ? 'state-green' : 'state-red', () => {
         if (!state.hpSealOn) return showToast('INTERLOCK: Fresh Water sayfasından HP Fresh Seal (108PPB601) açılmadan Fan Pump başlatılamaz!');
         if (!state.fpRst1Done || !state.fpRst2Done) return showToast('Önce sol alttaki iki bloğa tıklayıp RESET atın!');
         if (state.fpSeqStep > 0) return;
 
-        // 1. Sekans Mavi -> Sikrinler (Screen) devreye girer
         state.fpSeqStep = 1;
         showToast('1. Sekans tamamlandı (Mavi): LF & SF Screen (Sikrin) motorları devreye girdi...', true);
         renderAll();
 
-        // 2. Sekans Mavi -> Ana Fan Pompalar devreye girer
         timers.push(setTimeout(() => {
           state.fpSeqStep = 2;
           showToast('2. Sekans tamamlandı (Mavi): Ana Fan Pompalar devreye girdi...', true);
           renderAll();
         }, 1600));
 
-        // 3. Sekans Mavi -> Geri Dönüş Pompaları devreye girer
         timers.push(setTimeout(() => {
           state.fpSeqStep = 3;
-          showToast('3. Sekans tamamlandı (Mavi): Geri Dönüş Pompaları devrede! FAN PUMPS NORMAL butonuna basın.', true);
+          showToast('3. Sekans tamamlandı (Mavi): Geri Dönüş Motorları devrede! FAN PUMPS NORMAL butonuna basın.', true);
           renderAll();
         }, 3200));
       }, 'fp_start');
@@ -1405,7 +1393,7 @@ function renderStage() {
       }, 'fp_norm');
   }
 
-  // 12. HOOD (hood.jpg - 200 °C -> 300 °C & Hamur sonrası Pud Kapatma: Yaş -> Kuru)
+  // 12. HOOD (hood.jpg)
   if (state.activeTab === 'hood') {
     addBtn(38, 63, `Wet End: ${state.wetHoodTemp} °C`,
       state.wetHoodTemp >= 300 ? 'state-green' : 'state-blue', () => {
@@ -1446,11 +1434,9 @@ function renderStage() {
       addFlow('780,410 960,410', 'stock');
     }
 
-    // Sadece en sağdaki iki yeşil pompanın üzerinde altlı üstlü Hamur Pompası 1 ve 2
     addMotor(84.5, 44.5, `Hamur Pompası 1`, state.stockStarted, () => {});
     addMotor(84.5, 73.5, `Hamur Pompası 2`, state.stockStarted, () => {});
 
-    // Sol alt kırmızı START - STOP düğmesi
     addBtn(32, 86, `START - STOP<br>${state.stockStarted ? '(HAMUR AKTİF)' : '(HAMUR AL)'}`,
       state.stockStarted ? 'state-green' : 'state-red', () => openStockConfirmModal(), 'stock_start');
   }
@@ -1464,24 +1450,23 @@ function renderStage() {
       state.stockFlowSF >= 1000 ? 'state-green' : 'state-blue', () => openQcsSelectModal('SF'));
   }
 
-  // 15. MALSARICI & KAĞIDI BAĞLA (reel_drum_start.jpg)
+  // 15. MALSARICI & KAĞIDI BAĞLA (reel_drum_start.jpg - 1100 m/dk hız şartı ile KAĞIDI BAĞLA)
   if (state.activeTab === 'reel_drum') {
     if (state.reelMode !== 'STOP') addFlow('650,260 880,260', 'stock');
 
     addMotor(81, 45, `Reel Drum: ${state.reelMode}`,
       state.reelMode === 'RUN', () => openSiemensFaceplate('reel'), 'reel_motor');
 
-    // Son Aşama: KAĞIDI BAĞLA Butonu
-    addBtn(81, 78, `${state.paperThreaded ? '✓ KAĞIT BAĞLANDI (ÜRETİMDE)' : 'KAĞIDI BAĞLA'}`,
+    addBtn(81, 78, `${state.paperThreaded ? '✓ KAĞIT BAĞLANDI (ÜRETİMDE)' : 'KAĞIDI BAĞLA (1100 m/dk)'}`,
       state.paperThreaded ? 'state-green' : 'state-blue', () => {
         if (!state.wetHoodClosed || !state.dryHoodClosed) return showToast('INTERLOCK: Önce Hood (Pud) Yaş ve Kuru kısımlarını kapatmalısınız!');
         if (state.reelMode !== 'RUN') return showToast('INTERLOCK: Önce Malsarıcıyı (Reel Drum) Crawl -> Run yapmalısınız!');
         if (!state.tailCutterOn) return showToast('INTERLOCK: Fresh Water sayfasından Tail Cutter (108PPD341) pompasını çalıştırın!');
         if (state.stockFlowLF < 1400 || state.stockFlowSF < 1400) return showToast('INTERLOCK: QCS sayfasından hamur akışlarını (L.F. & S.F.) 1400 L/dk yapın!');
-        if (getEffectiveSpeed() < 1850) return showToast('INTERLOCK: Siemens Drive sayfasından makine hızını 1850 m/dk işletme hızına çıkarın!');
+        if (getEffectiveSpeed() < 1100) return showToast('INTERLOCK: Kağıt bağlama hızı olan 1100 m/dk hızına çıkılmadan kağıt bağlanamaz!');
 
         state.paperThreaded = true;
-        showToast('TEBRİKLER! KAĞIT BAĞLANDI! TM01 1850 m/dk işletme hızında üretime geçti.', true);
+        showToast('TEBRİKLER! KAĞIT 1100 m/dk HIZDA BAĞLANDI! TM01 üretime geçti (İsterseniz hızı 1850 m/dk yapabilirsiniz).', true);
         renderAll();
       }, 'bind_paper');
   }
