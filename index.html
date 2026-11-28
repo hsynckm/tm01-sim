@@ -46,7 +46,9 @@
   }
   .btn-util:hover { background: #475569; }
   .btn-util.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .btn-util.tutor-on { background: #15803d; border-color: #4ade80; color: #fff; }
 
+  /* Ekran Sekmeleri */
   .tab-bar {
     background: #1e293b;
     border-bottom: 1px solid #475569;
@@ -59,17 +61,42 @@
     background: #334155; color: #cbd5e1; border: 1px solid #475569; border-bottom: none;
     padding: 6px 10px; border-radius: 5px 5px 0 0; font-size: 11.5px; font-weight: 600;
     cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px;
+    transition: 0.15s;
   }
   .tab-btn:hover { background: #475569; }
   .tab-btn.active { background: #0f172a; color: #38bdf8; border-color: #38bdf8; }
+  .tab-btn.tutor-target-tab {
+    background: #166534; color: #fff; border-color: #4ade80;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
+  }
   .tab-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
   .tab-dot.done { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-  .tab-dot.next { background: #f59e0b; animation: pulseDot 1.2s infinite; }
+  .tab-dot.next { background: #4ade80; animation: pulseDot 1s infinite; }
 
   @keyframes pulseDot {
     0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.4); opacity: 0.6; }
+    50% { transform: scale(1.5); opacity: 0.5; }
   }
+
+  /* Öğretici Rehber Bandı */
+  .tutor-banner {
+    background: linear-gradient(90deg, #064e3b, #065f46);
+    border-bottom: 1px solid #34d399;
+    color: #ecfdf5;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tutor-banner.hidden { display: none; }
+  .tutor-go-btn {
+    background: #22c55e; color: #052e16; border: none; padding: 3px 10px;
+    border-radius: 4px; font-weight: 800; font-size: 11.5px; cursor: pointer;
+  }
+  .tutor-go-btn:hover { background: #4ade80; }
 
   .workspace { flex: 1; display: flex; overflow: hidden; }
 
@@ -88,7 +115,7 @@
     border-left: 3px solid #475569; color: #94a3b8; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
   }
   .step-item.done { border-left-color: #22c55e; color: #e2e8f0; background: rgba(34, 197, 94, 0.08); }
-  .step-item.current { border-left-color: #f59e0b; color: #fff; background: rgba(245, 158, 11, 0.15); font-weight: 600; }
+  .step-item.current { border-left-color: #22c55e; color: #fff; background: rgba(34, 197, 94, 0.22); font-weight: 700; }
 
   .log-box {
     font-family: 'Consolas', monospace; font-size: 11px; max-height: 175px; overflow-y: auto;
@@ -145,11 +172,12 @@
   .pipe-flow.water { stroke: #00e5ff; }
   .pipe-flow.chem { stroke: #a3e635; }
   .pipe-flow.stock { stroke: #fbbf24; }
+  .pipe-flow.air { stroke: #38bdf8; }
   @keyframes flowMove {
     to { stroke-dashoffset: -20; }
   }
 
-  /* YUVARLAK "M" MOTOR SİMGESİ (ABB / TM2 TARZI) */
+  /* YUVARLAK "M" MOTOR SİMGESİ */
   .motor-wrap {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -185,12 +213,11 @@
     border: 1px solid rgba(148, 163, 184, 0.4);
   }
 
-  /* Kompakt Buton / Seçici Kutuları (Sadece Vana/Osilasyon/Reset/Hız gibi motor dışı elemanlar) */
   .hmi-btn {
     position: absolute;
     transform: translate(-50%, -50%);
     border-radius: 3px;
-    padding: 3px 7px;
+    padding: 4px 8px;
     font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
@@ -203,19 +230,40 @@
   }
   .hmi-btn:hover { transform: translate(-50%, -50%) scale(1.07); z-index: 20; }
 
-  /* Renk Durumları */
   .state-red { background: #dc2626; color: #fff; border-color: #fecaca; }
   .state-blue { background: #0284c7; color: #fff; border-color: #bae6fd; }
   .state-green { background: #16a34a; color: #fff; border-color: #bbf7d0; box-shadow: 0 0 11px rgba(34, 197, 94, 0.9); }
   .state-white { background: #f8fafc; color: #0f172a; border-color: #334155; box-shadow: 0 0 10px rgba(255,255,255,0.85); }
   .state-gray { background: #475569; color: #e2e8f0; border-color: #94a3b8; }
 
+  /* Öğretici Mod "BURAYA TIKLA" İşaretçisi */
+  .tutor-pointer {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #22c55e;
+    color: #052e16;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+    box-shadow: 0 0 10px #22c55e;
+    animation: bounceHint 0.8s infinite alternate;
+    pointer-events: none;
+    z-index: 30;
+  }
+  @keyframes bounceHint {
+    from { transform: translate(-50%, 0); }
+    to { transform: translate(-50%, -4px); }
+  }
   .pulse-hint {
-    animation: glowHint 1s infinite alternate;
+    animation: glowHint 0.9s infinite alternate;
   }
   @keyframes glowHint {
-    from { box-shadow: 0 0 4px #fff, 0 0 10px #38bdf8; }
-    to { box-shadow: 0 0 12px #fff, 0 0 22px #22c55e; }
+    from { box-shadow: 0 0 5px #fff, 0 0 12px #22c55e; }
+    to { box-shadow: 0 0 14px #fff, 0 0 26px #4ade80; }
   }
 
   /* Modal / Faceplate Pencereleri */
@@ -277,15 +325,16 @@
   <div class="telemetry-strip">
     <div class="tele-box">Yankee: <span id="top-yankee" class="tele-val off">STOP (0 m/dk)</span></div>
     <div class="tele-box">Keçe/Elek: <span id="top-felt" class="tele-val off">STOP (0 m/dk)</span></div>
-    <div class="tele-box">TurboBlower: <span id="top-tb" class="tele-val off">OFF</span></div>
+    <div class="tele-box">TurboBlower: <span id="top-tb" class="tele-val off">OFF (0/4)</span></div>
     <div class="tele-box">Coating: <span id="top-coat" class="tele-val off">OFF</span></div>
     <div class="tele-box">Raspalar: <span id="top-raspa" class="tele-val off">0 / 3</span></div>
     <div class="tele-box">Pres: <span id="top-press" class="tele-val off">OPEN</span></div>
-    <div class="tele-box">Hamur: <span id="top-stock" class="tele-val off">OFF (0 L)</span></div>
+    <div class="tele-box">Stock On: <span id="top-stock" class="tele-val off">OFF</span></div>
     <div class="tele-box">Malsarıcı: <span id="top-reel" class="tele-val off">STOP</span></div>
   </div>
 
   <div class="top-actions">
+    <button id="btn-toggle-tutor" class="btn-util tutor-on" onclick="toggleTutorMode()">Öğretici Mod: AÇIK</button>
     <button id="btn-toggle-bg" class="btn-util active" onclick="toggleBgMode()">Gerçek Foto: AÇIK</button>
     <button class="btn-util" onclick="resetSimulation()">Sistemi Sıfırla</button>
   </div>
@@ -293,12 +342,17 @@
 
 <div class="tab-bar" id="tab-bar"></div>
 
+<div class="tutor-banner" id="tutor-banner">
+  <span id="tutor-text">Öğretici Mod Aktif</span>
+  <button class="tutor-go-btn" id="tutor-go-btn" onclick="goToNextTutorTab()">Hedef Sayfaya Git →</button>
+</div>
+
 <div class="workspace">
   <div class="sidebar">
     <div class="side-card">
       <div class="side-title">
         <span>Devreye Alma Sırası</span>
-        <span id="progress-txt">0 / 16</span>
+        <span id="progress-txt">0 / 17</span>
       </div>
       <ul class="step-list" id="step-list"></ul>
     </div>
@@ -332,81 +386,87 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// 15 Ekran (Turbo Blower ve Stock On ayrı sayfalar olarak eklendi)
 const SCREENS = [
   { id: 'fresh_water', title: '1. Fresh Water', img: 'fresh_water.jpg' },
   { id: 'siemens_drive', title: '2. Siemens Drive', img: 'yanke_felt_start.jpg' },
-  { id: 'shower_1', title: '3. Shower Water 1', img: 'shower_water_1.jpg' },
-  { id: 'shower_2', title: '4. Shower Water 2', img: 'shower_water_2.jpg' },
-  { id: 'coating', title: '5. Yankee Coating', img: 'coating.jpg' },
-  { id: 'raspalar', title: '6. Raspalar', img: 'raspalar.jpg' },
-  { id: 'press', title: '7. Visconip Pres', img: 'visconip.jpg' },
-  { id: 'utm', title: '8. UTM Pulper', img: 'utm.jpg' },
-  { id: 'dilution', title: '9. Dilution', img: 'dilition.jpg' },
-  { id: 'fan_pumps', title: '10. Fan Pumps & Hamur', img: 'fan_pomp.jpg' },
-  { id: 'hood', title: '11. Hood', img: 'hood.jpg' },
-  { id: 'qcs', title: '12. QCS', img: 'qcs.jpg' },
-  { id: 'reel_drum', title: '13. Malsarıcı', img: 'reel_drum_start.jpg' }
+  { id: 'turbo_blower', title: '3. Turbo Blower', img: 'turbo_blower.jpg' },
+  { id: 'shower_1', title: '4. Shower Water 1', img: 'shower_water_1.jpg' },
+  { id: 'shower_2', title: '5. Shower Water 2', img: 'shower_water_2.jpg' },
+  { id: 'coating', title: '6. Yankee Coating', img: 'coating.jpg' },
+  { id: 'raspalar', title: '7. Raspalar', img: 'raspalar.jpg' },
+  { id: 'press', title: '8. Visconip Pres', img: 'visconip.jpg' },
+  { id: 'utm', title: '9. UTM Pulper', img: 'utm.jpg' },
+  { id: 'dilution', title: '10. Dilution', img: 'dilition.jpg' },
+  { id: 'fan_pumps', title: '11. Fan Pumps', img: 'fan_pomp.jpg' },
+  { id: 'hood', title: '12. Hood', img: 'hood.jpg' },
+  { id: 'stock_on', title: '13. Stock On (Hamur)', img: 'stock_on.jpg' },
+  { id: 'qcs', title: '14. QCS', img: 'qcs.jpg' },
+  { id: 'reel_drum', title: '15. Malsarıcı', img: 'reel_drum_start.jpg' }
 ];
 
 const initialState = () => ({
   activeTab: 'fresh_water',
   showRealPhoto: true,
+  tutorMode: true,            // Seçmeli Öğretici Modu (Açık / Kapalı)
 
-  // Fresh Water (Yağlama hidrolik devrede hazır; 108PP0321 sadece Keçe için şart)
-  feltCoolingWaterOn: false,  // 108PP0321 - Sadece Keçe/Elek için ön şart
-  lpSealOn: true,             // 108PPA601
-  hpSealOn: false,            // 108PPB601 - Screen & Fan Pump ön şartı
-  tailCutterSelected: 'C',    // 'C' arızalı, 'D' yedek
-  tailCutterOn: false,        // Hamur sonrası
+  // Fresh Water (Yağlama hidrolik devrede; 108PP0321 sadece Keçe için şart)
+  feltCoolingWaterOn: false,
+  lpSealOn: true,
+  hpSealOn: false,
+  tailCutterSelected: 'C',
+  tailCutterOn: false,
 
-  // Siemens Drives & Hız (Crawl = otomatik 15 m/dk)
-  yankeeMode: 'STOP',         // STOP | CRAWL | RUN
+  // Siemens Drives & Hız
+  yankeeMode: 'STOP',
   yankeeSpeed: 0,
-  formerMode: 'STOP',         // STOP | CRAWL | RUN
+  formerMode: 'STOP',
   formerSpeed: 0,
-  runSpeedSetpoint: 120,      // 120, 450, 700, 1100, 1850
-  crepeSetpoint: -12.0,
-  reelMode: 'STOP',           // STOP | CRAWL | RUN
+  runSpeedSetpoint: 120,
+  reelMode: 'STOP',
 
-  // Turboblower & Shower Water 1 & 2
-  turboBlowerOn: false,       // Duş pompaları ve raspa suları bunu bekler
-  sw1ShowerPumpOn: false,     // Duş & Raspa suyu pompası (Turboblower sonrası)
-  sw1ConsistencyOn: false,    // 108PP0151
-  sw1WashingOn: false,        // 108PP0131
-  sw1UtmPumpOn: false,        // 108PP0111
+  // Turbo Blower (Sol alt START -> motorlar yavaş yavaş animasyonla girer)
+  tbStarting: false,
+  tbStage: 0,                 // 0..4 (4 olunca tam devrede)
 
-  wireOscOn: false,           // Elek iğneli osilasyon ON
-  feltOscOn: false,           // Keçe iğneli osilasyon ON
-  needlePumpOn: false,        // 108PPB141 (Osilasyon ON olduktan sonra operatör start verir)
-  auxShower2On: false,        // >400 m/dk yardımcı duş pompaları
+  // Shower Water 1 & 2
+  sw1ShowerPumpOn: false,
+  sw1ConsistencyOn: false,
+  sw1WashingOn: false,
+  sw1UtmPumpOn: false,
+
+  wireOscOn: false,
+  feltOscOn: false,
+  needlePumpOn: false,
+  auxShower2On: false,
 
   // Coating & Raspalar & Visconip
-  coatingOn: false,           // Start -> mavi 162PP202 + sol üst 2 pompa yeşile döner
+  coatingOn: false,
   raspaTemizleme: false,
   raspaKrep: false,
   raspaKesme: false,
   pressRecipe: 'A',
   pressState: 'OPEN',
 
-  // UTM, Dilution (2 kademeli Reset + "Sekans Arızada"), Fan Pumps (Beyaz -> Mavi motorlar)
+  // UTM, Dilution, Fan Pumps
   utmRunning: false,
-  dilBlock1Clicked: false,    // 1. bloğa basıldı -> ikinci RESET karesi açılır
-  dilResetGreen: false,       // İkinci RESET karesine basıldı -> yeşile döndü, "Sekans Arızada" kalktı
+  dilBlock1Clicked: false,
+  dilResetGreen: false,
   dilStarted: false,
   dilScreenOn: false,
   dilPumpOn: false,
 
-  fpBlock1Clicked: false,     // 1. bloğa basıldı -> ikinci RESET karesi açılır
-  fpResetGreen: false,        // İkinci RESET karesine basıldı -> yeşile döndü
-  fpSeqStep: 0,               // 0..3 (Motorlar Beyaz -> Mavi)
+  fpBlock1Clicked: false,
+  fpResetGreen: false,
+  fpSeqStep: 0,
   fpNormalConfirmed: false,
-  stockStarted: false,
 
-  // Hood (200 °C bekleme -> 300 °C) & QCS (Seçmeli 1000/1200/1400)
+  // Hood, Stock On (Sol alt kırmızı START/STOP -> 2. pencere), QCS
   wetHoodTemp: 200,
   dryHoodTemp: 200,
   wetHoodClosed: false,
   dryHoodClosed: false,
+  stockStarted: false,
   stockFlowLF: 0,
   stockFlowSF: 0
 });
@@ -414,9 +474,17 @@ const initialState = () => ({
 let state = initialState();
 
 window.onload = () => {
-  addLog('TM01 Devreye Alma Simülasyonu hazır. Motor sembolleri (M) yüklendi.', 'info');
+  addLog('TM01 Simülasyonu hazır. Öğretici Mod açık; istediğiniz zaman üstten kapatabilirsiniz.', 'info');
   renderAll();
 };
+
+function toggleTutorMode() {
+  state.tutorMode = !state.tutorMode;
+  const btn = document.getElementById('btn-toggle-tutor');
+  btn.textContent = state.tutorMode ? 'Öğretici Mod: AÇIK' : 'Öğretici Mod: KAPALI';
+  btn.classList.toggle('tutor-on', state.tutorMode);
+  renderAll();
+}
 
 function toggleBgMode() {
   state.showRealPhoto = !state.showRealPhoto;
@@ -427,7 +495,11 @@ function toggleBgMode() {
 }
 
 function resetSimulation() {
+  const keepTutor = state.tutorMode;
+  const keepPhoto = state.showRealPhoto;
   state = initialState();
+  state.tutorMode = keepTutor;
+  state.showRealPhoto = keepPhoto;
   document.getElementById('log-box').innerHTML = '';
   addLog('Sistem sıfırlandı. Tüm motorlar duruş konumunda.', 'info');
   renderAll();
@@ -457,35 +529,156 @@ function getEffectiveSpeed() {
   return Math.min(state.yankeeSpeed, state.formerSpeed);
 }
 
+function isTurboBlowerReady() {
+  return state.tbStage >= 4;
+}
+
 function getRaspaCount() {
   return (state.raspaTemizleme ? 1 : 0) + (state.raspaKrep ? 1 : 0) + (state.raspaKesme ? 1 : 0);
 }
 
+// 17 Adımlık Devreye Alma ve Öğretici Rehber Listesi
 function getSteps() {
   const spd = getEffectiveSpeed();
   return [
-    { tab: 'fresh_water', label: '1. Keçe Suyu (108PP0321) & HP Seal (108PPB601)', done: state.feltCoolingWaterOn && state.hpSealOn },
-    { tab: 'siemens_drive', label: '2. Yankee & Keçe Crawl (15 m/dk) -> Run (>=120)', done: state.yankeeMode !== 'STOP' && state.formerMode !== 'STOP' && spd >= 120 },
-    { tab: 'shower_1', label: '3. Turboblower Aç -> Duş & Hızlanma Pompaları (M)', done: state.turboBlowerOn && state.sw1ShowerPumpOn && state.sw1ConsistencyOn && state.sw1WashingOn && state.sw1UtmPumpOn },
-    { tab: 'coating', label: '4. Yankee Coating Start (Mavi M -> Yeşil M)', done: state.coatingOn },
-    { tab: 'raspalar', label: '5. Raspaları Bas (Turboblower & Coating Açık)', done: getRaspaCount() >= 2 },
-    { tab: 'siemens_drive', label: '6. Hızı 700 m/dk Yap & Visconip Close/Load', done: spd >= 700 && state.pressState === 'LOADED' },
-    { tab: 'shower_2', label: '7. Osilasyonları ON Yap -> İğneli Pompa (M) Start', done: state.wireOscOn && state.feltOscOn && state.needlePumpOn },
-    { tab: 'utm', label: '8. UTM Pulper Karıştırıcı & Pompalar (M) Start', done: state.utmRunning },
-    { tab: 'dilution', label: '9. Dilution 2 Kademe Reset -> Sekans Start', done: state.dilPumpOn },
-    { tab: 'fan_pumps', label: '10. Fan Pump 2 Kademe Reset -> Beyaz->Mavi -> Normal', done: state.fpNormalConfirmed },
-    { tab: 'hood', label: '11. Hood Sıcaklıkları (200 °C -> 300 °C) Ayarla', done: state.wetHoodTemp >= 300 && state.dryHoodTemp >= 300 },
-    { tab: 'siemens_drive', label: '12. Hızı 1100 m/dk Yap & Hamur Al (2 Kademe)', done: spd >= 1100 && state.stockStarted },
-    { tab: 'qcs', label: '13. QCS Stock Flow (1000 L) Seç & Hood Kapat (Yaş->Kuru)', done: state.stockFlowLF >= 1000 && state.stockFlowSF >= 1000 && state.wetHoodClosed && state.dryHoodClosed },
-    { tab: 'reel_drum', label: '14. Malsarıcı Önce Crawl -> Sonra Run', done: state.reelMode === 'RUN' },
-    { tab: 'fresh_water', label: '15. Tail Cutter Yedek (108PPD341) Start', done: state.tailCutterOn },
-    { tab: 'qcs', label: '16. QCS Stock Flow 1200 -> 1400 L/dk & 1850 m/dk', done: state.stockFlowLF >= 1400 && state.stockFlowSF >= 1400 && spd >= 1850 }
+    {
+      tab: 'fresh_water',
+      targetKey: !state.feltCoolingWaterOn ? 'fw_lube' : 'fw_hp',
+      label: '1. Keçe Suyu (108PP0321) & HP Seal (108PPB601)',
+      hint: 'Fresh Water sayfasında önce 108PP0321 (Keçe Suyu), sonra 108PPB601 (HP Seal) motorlarına (M) tıklayıp devreye alın.',
+      done: state.feltCoolingWaterOn && state.hpSealOn
+    },
+    {
+      tab: 'siemens_drive',
+      targetKey: state.yankeeMode === 'STOP' ? 'drv_yankee' : (state.formerMode === 'STOP' ? 'drv_former' : 'drv_speed'),
+      label: '2. Yankee & Keçe Crawl (15 m/dk) -> Run (>=120)',
+      hint: 'Siemens Drive sayfasında Yankee 1 ve Former Roll motorlarına tıklayıp ... menüsünden Crawl/Run yapın ve hızı en az 120 m/dk seçin.',
+      done: state.yankeeMode !== 'STOP' && state.formerMode !== 'STOP' && spd >= 120
+    },
+    {
+      tab: 'turbo_blower',
+      targetKey: 'tb_start',
+      label: '3. Turbo Blower Sol Alt START (Kademeli Kalkış)',
+      hint: 'Turbo Blower sayfasına gidin ve sol alttaki START düğmesine basarak blower motorlarının sırayla devreye girmesini bekleyin.',
+      done: isTurboBlowerReady()
+    },
+    {
+      tab: 'shower_1',
+      targetKey: !state.sw1ShowerPumpOn ? 'sw1_main' : 'sw1_sub',
+      label: '4. Shower 1 Duş & Hızlanma Pompaları (M)',
+      hint: 'Shower Water 1 sayfasında duş pompasını ve sol alttaki 3 hızlanma pompasını (Kesafet, Washing, UTM) tıklayarak açın.',
+      done: state.sw1ShowerPumpOn && state.sw1ConsistencyOn && state.sw1WashingOn && state.sw1UtmPumpOn
+    },
+    {
+      tab: 'coating',
+      targetKey: 'coat_start',
+      label: '5. Yankee Coating Start (Mavi M -> Yeşil M)',
+      hint: 'Yankee Coating sayfasında sağdaki COATING START düğmesine basın.',
+      done: state.coatingOn
+    },
+    {
+      tab: 'raspalar',
+      targetKey: 'raspa_btn',
+      label: '6. Raspaları Bas (En Az 2 Raspa)',
+      hint: 'Raspalar sayfasında sağ taraftaki raspalardan en az 2 tanesine tıklayıp BASILI konuma getirin.',
+      done: getRaspaCount() >= 2
+    },
+    {
+      tab: 'siemens_drive',
+      targetKey: 'drv_speed',
+      label: '7. Makine Hızını 700 m/dk Yap',
+      hint: 'Siemens Drive sayfasında Speed Reference kutusuna tıklayıp 700 m/dk hızını seçin.',
+      done: spd >= 700
+    },
+    {
+      tab: 'press',
+      targetKey: state.pressState === 'OPEN' ? 'press_close' : 'press_load',
+      label: '8. Visconip Pres Close & Load',
+      hint: 'Visconip Pres sayfasında sol alttan önce CLOSE, sonra LOAD butonuna basın.',
+      done: state.pressState === 'LOADED'
+    },
+    {
+      tab: 'shower_2',
+      targetKey: (!state.wireOscOn || !state.feltOscOn) ? 'sw2_osc' : 'sw2_needle',
+      label: '9. Osilasyonları ON Yap -> İğneli Pompa (M) Start',
+      hint: 'Shower Water 2 sayfasında önce sağ üstten WIRE ve FELT osilasyonlarını ON yapın, sonra sol üstteki 108PPB141 motoruna (M) start verin.',
+      done: state.wireOscOn && state.feltOscOn && state.needlePumpOn
+    },
+    {
+      tab: 'utm',
+      targetKey: 'utm_start',
+      label: '10. UTM Pulper Karıştırıcı & Pompalar Start',
+      hint: 'UTM Pulper sayfasında sağ alttaki START butonuna basın.',
+      done: state.utmRunning
+    },
+    {
+      tab: 'dilution',
+      targetKey: !state.dilBlock1Clicked ? 'dil_blk' : (!state.dilResetGreen ? 'dil_rst' : 'dil_start'),
+      label: '11. Dilution 2 Kademe Reset -> Sekans Start',
+      hint: 'Dilution sayfasında önce "Sekans Arızada" bloğuna, açılan RESET karesine ve ardından START SEQ butonuna basın.',
+      done: state.dilPumpOn
+    },
+    {
+      tab: 'fan_pumps',
+      targetKey: !state.fpBlock1Clicked ? 'fp_blk' : (!state.fpResetGreen ? 'fp_rst' : (state.fpSeqStep < 3 ? 'fp_start' : 'fp_norm')),
+      label: '12. Fan Pump 2 Kademe Reset -> Beyaz->Mavi -> Normal',
+      hint: 'Fan Pumps sayfasında resetleri tamamlayıp START verin, 3 sekans sonunda FAN PUMPS NORMAL onayını verin.',
+      done: state.fpNormalConfirmed
+    },
+    {
+      tab: 'hood',
+      targetKey: state.wetHoodTemp < 300 ? 'hood_wet_t' : 'hood_dry_t',
+      label: '13. Hood Sıcaklıkları (200 °C -> 300 °C)',
+      hint: 'Hood sayfasında Wet End ve Dry End sıcaklık kutularına tıklayarak 200 °C değerini 300 °C yapın.',
+      done: state.wetHoodTemp >= 300 && state.dryHoodTemp >= 300
+    },
+    {
+      tab: 'siemens_drive',
+      targetKey: 'drv_speed',
+      label: '14. Hızı 1100 m/dk (Kağıt Bağlama Hızı) Yap',
+      hint: 'Siemens Drive sayfasında Speed Reference kutusundan 1100 m/dk hızını seçin.',
+      done: spd >= 1100
+    },
+    {
+      tab: 'stock_on',
+      targetKey: 'stock_start',
+      label: '15. Stock On Sol Alt Kırmızı START/STOP -> Hamur Al',
+      hint: 'Stock On (Hamur) sayfasına gidin, sol alttaki kırmızı START/STOP düğmesine tıklayıp açılan pencereden START verin.',
+      done: state.stockStarted
+    },
+    {
+      tab: 'qcs',
+      targetKey: (state.stockFlowLF < 1000 || state.stockFlowSF < 1000) ? 'qcs_flow' : 'hood_close',
+      label: '16. QCS 1000 L Seç & Hood Kapat (Yaş -> Kuru)',
+      hint: 'Önce QCS sayfasından L.F. ve S.F. akışlarını 1000 L/dk seçin, ardından Hood sayfasından önce Yaş (Wet), sonra Kuru (Dry) Hood kapatın.',
+      done: state.stockFlowLF >= 1000 && state.stockFlowSF >= 1000 && state.wetHoodClosed && state.dryHoodClosed
+    },
+    {
+      tab: 'reel_drum',
+      targetKey: 'reel_motor',
+      label: '17. Malsarıcı (Crawl -> Run), Tail Cutter & 1400 L/dk',
+      hint: 'Malsarıcı sayfasından Reel Drum motorunu önce Crawl, sonra Run yapın; Fresh Water\'dan Tail Cutter açıp QCS\'i 1400 L/dk yapın.',
+      done: state.reelMode === 'RUN' && state.tailCutterOn && state.stockFlowLF >= 1400 && state.stockFlowSF >= 1400
+    }
   ];
+}
+
+function getNextStep() {
+  return getSteps().find(s => !s.done) || null;
+}
+
+function goToNextTutorTab() {
+  const next = getNextStep();
+  if (next) {
+    state.activeTab = next.tab;
+    renderAll();
+  }
 }
 
 function renderAll() {
   renderTopBar();
   renderTabs();
+  renderTutorBanner();
   renderSidebar();
   renderStage();
 }
@@ -500,8 +693,8 @@ function renderTopBar() {
   fEl.className = state.formerMode === 'STOP' ? 'tele-val off' : 'tele-val';
 
   const tbEl = document.getElementById('top-tb');
-  tbEl.textContent = state.turboBlowerOn ? 'RUN' : 'OFF';
-  tbEl.className = state.turboBlowerOn ? 'tele-val' : 'tele-val off';
+  tbEl.textContent = isTurboBlowerReady() ? 'RUN (4/4)' : (state.tbStarting ? `KALKIŞ (${state.tbStage}/4)` : 'OFF (0/4)');
+  tbEl.className = isTurboBlowerReady() ? 'tele-val' : (state.tbStarting ? 'tele-val warn' : 'tele-val off');
 
   const cEl = document.getElementById('top-coat');
   cEl.textContent = state.coatingOn ? 'ON' : 'OFF';
@@ -524,9 +717,32 @@ function renderTopBar() {
   rlEl.className = state.reelMode === 'RUN' ? 'tele-val' : (state.reelMode === 'CRAWL' ? 'tele-val warn' : 'tele-val off');
 }
 
+function renderTutorBanner() {
+  const banner = document.getElementById('tutor-banner');
+  const txt = document.getElementById('tutor-text');
+  const goBtn = document.getElementById('tutor-go-btn');
+
+  if (!state.tutorMode) {
+    banner.classList.add('hidden');
+    return;
+  }
+  banner.classList.remove('hidden');
+
+  const next = getNextStep();
+  if (!next) {
+    txt.textContent = 'TEBRİKLER! TM01 Devreye Alma prosedürünün tüm adımları başarıyla tamamlandı.';
+    goBtn.style.display = 'none';
+    return;
+  }
+
+  const targetScreen = SCREENS.find(s => s.id === next.tab);
+  txt.textContent = `ÖĞRETİCİ REHBER [Hedef Sayfa: ${targetScreen.title}] → ${next.hint}`;
+  goBtn.style.display = state.activeTab === next.tab ? 'none' : 'inline-block';
+}
+
 function renderTabs() {
   const steps = getSteps();
-  const nextStep = steps.find(s => !s.done);
+  const nextStep = getNextStep();
   const bar = document.getElementById('tab-bar');
   bar.innerHTML = '';
 
@@ -536,7 +752,10 @@ function renderTabs() {
     const isNext = nextStep && nextStep.tab === sc.id;
 
     const btn = document.createElement('button');
-    btn.className = `tab-btn ${state.activeTab === sc.id ? 'active' : ''}`;
+    let cls = 'tab-btn';
+    if (state.activeTab === sc.id) cls += ' active';
+    if (state.tutorMode && isNext) cls += ' tutor-target-tab';
+    btn.className = cls;
     btn.onclick = () => { state.activeTab = sc.id; renderAll(); };
     btn.innerHTML = `<span class="tab-dot ${allDone ? 'done' : (isNext ? 'next' : '')}"></span>${sc.title}`;
     bar.appendChild(btn);
@@ -556,7 +775,7 @@ function renderSidebar() {
     const li = document.createElement('li');
     let cls = 'step-item';
     if (st.done) cls += ' done';
-    else if (!foundCurrent) { cls += ' current'; foundCurrent = true; }
+    else if (!foundCurrent && state.tutorMode) { cls += ' current'; foundCurrent = true; }
     li.className = cls;
     li.innerHTML = `<span>${st.label}</span><span>${st.done ? '✓' : '→'}</span>`;
     li.onclick = () => { state.activeTab = st.tab; renderAll(); };
@@ -569,6 +788,7 @@ function renderStage() {
   const img = document.getElementById('hmi-bg-img');
   const svg = document.getElementById('hmi-svg-layer');
   const layer = document.getElementById('hmi-controls-layer');
+  const nextStep = state.tutorMode ? getNextStep() : null;
 
   if (state.showRealPhoto) {
     img.src = sc.img;
@@ -580,27 +800,32 @@ function renderStage() {
   svg.innerHTML = '';
   layer.innerHTML = '';
 
-  // Yuvarlak "M" Motor Simgesi Oluşturucu
-  const addMotor = (xPct, yPct, tag, cls, onClick) => {
+  const isTarget = (key) => nextStep && nextStep.tab === state.activeTab && nextStep.targetKey === key;
+
+  // Yuvarlak "M" Motor Simgesi
+  const addMotor = (xPct, yPct, tag, cls, onClick, key = '') => {
     const wrap = document.createElement('div');
     wrap.className = 'motor-wrap';
     wrap.style.left = xPct + '%';
     wrap.style.top = yPct + '%';
     wrap.onclick = onClick;
+    const hint = isTarget(key);
     wrap.innerHTML = `
-      <div class="motor-circle ${cls}">M</div>
+      ${hint ? '<div class="tutor-pointer">BURAYA TIKLA</div>' : ''}
+      <div class="motor-circle ${cls} ${hint ? 'pulse-hint' : ''}">M</div>
       ${tag ? `<div class="motor-tag">${tag}</div>` : ''}
     `;
     layer.appendChild(wrap);
   };
 
-  // Kompakt Buton (Sadece Vana / Osilasyon / Reset / Hız kutuları için)
-  const addBtn = (xPct, yPct, label, cls, onClick) => {
+  // Kompakt Buton
+  const addBtn = (xPct, yPct, label, cls, onClick, key = '') => {
     const el = document.createElement('div');
-    el.className = `hmi-btn ${cls}`;
+    const hint = isTarget(key);
+    el.className = `hmi-btn ${cls} ${hint ? 'pulse-hint' : ''}`;
     el.style.left = xPct + '%';
     el.style.top = yPct + '%';
-    el.innerHTML = label;
+    el.innerHTML = `${hint ? '<div class="tutor-pointer">BURAYA TIKLA</div>' : ''}${label}`;
     el.onclick = onClick;
     layer.appendChild(el);
   };
@@ -619,11 +844,11 @@ function renderStage() {
     if (state.tailCutterOn) addFlow('410,435 195,435 195,395', 'water');
 
     addMotor(67, 86, `108PP0321 Keçe Suyu (${state.feltCoolingWaterOn ? '3.6 bar' : 'STOP'})`,
-      state.feltCoolingWaterOn ? 'state-green' : 'state-red pulse-hint', () => {
+      state.feltCoolingWaterOn ? 'state-green' : 'state-red', () => {
         state.feltCoolingWaterOn = !state.feltCoolingWaterOn;
-        if (state.feltCoolingWaterOn) showToast('Keçe soğutma/Suction Roll suyu (108PP0321) açıldı. Keçe grubu izni verildi.', true);
+        if (state.feltCoolingWaterOn) showToast('Keçe soğutma/Suction Roll suyu (108PP0321) açıldı.', true);
         renderAll();
-      });
+      }, 'fw_lube');
 
     addMotor(82, 66, `108PPA601 LP Seal`,
       state.lpSealOn ? 'state-green' : 'state-red', () => {
@@ -631,11 +856,11 @@ function renderStage() {
       });
 
     addMotor(88, 66, `108PPB601 HP Seal`,
-      state.hpSealOn ? 'state-green' : 'state-red pulse-hint', () => {
+      state.hpSealOn ? 'state-green' : 'state-red', () => {
         state.hpSealOn = !state.hpSealOn;
         if (state.hpSealOn) showToast('HP Fresh Seal Water devrede. Screen ve Fan Pump izni açıldı.', true);
         renderAll();
-      });
+      }, 'fw_hp');
 
     addMotor(37, 73, `108PPC341 (Arıza)`,
       'state-red', () => showToast('108PPC341 arızada! Yedek pompa 108PPD341 için SEL butonuna basın.'));
@@ -649,7 +874,7 @@ function renderStage() {
 
     addMotor(40, 82, `108PPD341 Tail Cutter`,
       state.tailCutterOn ? 'state-green' : 'state-blue', () => {
-        if (!state.stockStarted) return showToast('INTERLOCK: Tail Cutter pompası en son hamur alındıktan sonra devreye alınabilir!');
+        if (!state.stockStarted) return showToast('INTERLOCK: Tail Cutter pompası hamur alındıktan sonra devreye alınabilir!');
         if (state.tailCutterSelected !== 'D') return showToast('108PPC341 arızada! Önce SEL ile D pompasını seçin.');
         state.tailCutterOn = !state.tailCutterOn;
         if (state.tailCutterOn) showToast('Tail Cutter pompası (6.9 bar) devreye alındı.', true);
@@ -664,19 +889,55 @@ function renderStage() {
     }
 
     addMotor(21, 68, `Yankee 1: ${state.yankeeMode} (${state.yankeeSpeed} m/dk)`,
-      state.yankeeMode === 'STOP' ? 'state-red pulse-hint' : 'state-green', () => openSiemensFaceplate('yankee'));
+      state.yankeeMode === 'STOP' ? 'state-red' : 'state-green', () => openSiemensFaceplate('yankee'), 'drv_yankee');
 
     addMotor(48, 68, `Former / Keçe: ${state.formerMode} (${state.formerSpeed} m/dk)`,
-      state.formerMode === 'STOP' ? 'state-red' : 'state-green', () => openSiemensFaceplate('former'));
+      state.formerMode === 'STOP' ? 'state-red' : 'state-green', () => openSiemensFaceplate('former'), 'drv_former');
 
     addBtn(75, 34, `Speed Reference<br>Hız Seç: ${state.runSpeedSetpoint} m/dk`,
-      getEffectiveSpeed() >= 120 ? 'state-green' : 'state-blue', () => openSpeedModal());
+      getEffectiveSpeed() >= 120 ? 'state-green' : 'state-blue', () => openSpeedModal(), 'drv_speed');
 
     addMotor(75, 68, `Reel Drum: ${state.reelMode}`,
       state.reelMode === 'RUN' ? 'state-green' : (state.reelMode === 'CRAWL' ? 'state-blue' : 'state-gray'), () => openSiemensFaceplate('reel'));
   }
 
-  // 3. SHOWER WATER 1 (shower_water_1.jpg - Sağ alt kutu kaldırıldı, Turboblower şartı eklendi)
+  // 3. TURBO BLOWER (turbo_blower.jpg - Sol alt START -> kademeli animasyonla motorlar girer)
+  if (state.activeTab === 'turbo_blower') {
+    if (state.tbStage >= 1) addFlow('220,250 420,250', 'air');
+    if (state.tbStage >= 2) addFlow('420,250 600,250', 'air');
+    if (state.tbStage >= 3) addFlow('600,250 780,250', 'air');
+    if (state.tbStage >= 4) addFlow('780,250 920,250 920,420', 'air');
+
+    addMotor(24, 42, `Turbo Blower 1`,
+      state.tbStage >= 1 ? 'state-green' : 'state-red', () => {});
+    addMotor(42, 42, `Turbo Blower 2`,
+      state.tbStage >= 2 ? 'state-green' : 'state-red', () => {});
+    addMotor(60, 42, `Turbo Blower 3`,
+      state.tbStage >= 3 ? 'state-green' : 'state-red', () => {});
+    addMotor(78, 42, `Turbo Blower 4 (Vakum)`,
+      state.tbStage >= 4 ? 'state-green' : 'state-red', () => {});
+
+    // Sol alt START düğmesi
+    addBtn(12, 86, `TURBO BLOWER<br>${isTurboBlowerReady() ? 'RUNNING (4/4)' : (state.tbStarting ? 'BAŞLATILIYOR...' : 'START')}`,
+      isTurboBlowerReady() ? 'state-green' : 'state-blue', () => {
+        if (state.tbStarting || isTurboBlowerReady()) return;
+        state.tbStarting = true;
+        state.tbStage = 1;
+        showToast('Turbo Blower 1 devreye girdi, diğer blower motorları kademeli olarak başlatılıyor...', true);
+        renderAll();
+
+        setTimeout(() => { state.tbStage = 2; renderAll(); }, 1000);
+        setTimeout(() => { state.tbStage = 3; renderAll(); }, 2000);
+        setTimeout(() => {
+          state.tbStage = 4;
+          state.tbStarting = false;
+          showToast('Tüm Turbo Blower motorları devrede! Shower Water 1 ve raspa suları izni açıldı.', true);
+          renderAll();
+        }, 3000);
+      }, 'tb_start');
+  }
+
+  // 4. SHOWER WATER 1 (shower_water_1.jpg)
   if (state.activeTab === 'shower_1') {
     if (state.sw1ShowerPumpOn) {
       addFlow('430,250 430,315 585,315 585,510', 'water');
@@ -686,29 +947,19 @@ function renderStage() {
     if (state.sw1WashingOn) addFlow('445,485 150,485', 'water');
     if (state.sw1UtmPumpOn) addFlow('445,515 150,515', 'water');
 
-    // Turboblower Motoru (Duş pompaları ve raspa suları bunu bekler)
-    addMotor(86, 26, `Turboblower (${state.turboBlowerOn ? 'RUN' : 'STOP'})`,
-      state.turboBlowerOn ? 'state-green' : 'state-red pulse-hint', () => {
-        state.turboBlowerOn = !state.turboBlowerOn;
-        if (state.turboBlowerOn) showToast('Turboblower devreye alındı! Duş pompaları ve raspa suları izni açıldı.', true);
-        renderAll();
-      });
-
-    // Ana Duş & Raspa Suyu Pompası
     addMotor(64, 62, `Duş & Raspa Pompası`,
       state.sw1ShowerPumpOn ? 'state-green' : 'state-blue', () => {
-        if (!state.turboBlowerOn) return showToast('INTERLOCK: Turboblower devreye girmeden duş pompaları ve raspa suları açılamaz!');
+        if (!isTurboBlowerReady()) return showToast('INTERLOCK: Turbo Blower sayfasından START verilip blowerlar devreye girmeden duş pompaları açılamaz!');
         if (getEffectiveSpeed() < 120) return showToast('INTERLOCK: Keçe ve Elek en az 120 m/dk hızda dönmelidir!');
         state.sw1ShowerPumpOn = !state.sw1ShowerPumpOn;
         if (state.sw1ShowerPumpOn) showToast('Duş ve raspa suyu pompası devreye girdi.', true);
         renderAll();
-      });
+      }, 'sw1_main');
 
-    // Sol alt 3 hızlanma pompası (Yuvarlak M simgeleri)
     addMotor(36, 79, `108PP0151 Kesafet`,
       state.sw1ConsistencyOn ? 'state-green' : 'state-blue', () => {
         state.sw1ConsistencyOn = !state.sw1ConsistencyOn; renderAll();
-      });
+      }, 'sw1_sub');
 
     addMotor(45, 85, `108PP0131 Washing`,
       state.sw1WashingOn ? 'state-green' : 'state-blue', () => {
@@ -721,7 +972,7 @@ function renderStage() {
       });
   }
 
-  // 4. SHOWER WATER 2 (shower_water_2.jpg - Önce Osilasyon ON, sonra operatör M motora start verir)
+  // 5. SHOWER WATER 2 (shower_water_2.jpg)
   if (state.activeTab === 'shower_2') {
     if (state.auxShower2On) {
       addFlow('235,170 235,280 140,280 140,420', 'water');
@@ -732,7 +983,6 @@ function renderStage() {
       addFlow('340,260 545,260 545,420', 'water');
     }
 
-    // Kırmızı filtreli 33.7 / 50.0 bar iğneli duş motoru (M)
     addMotor(34, 28, `108PPB141 İğneli (31 bar)`,
       state.needlePumpOn ? 'state-green' : 'state-blue', () => {
         if (!state.wireOscOn && !state.feltOscOn) {
@@ -744,9 +994,8 @@ function renderStage() {
         state.needlePumpOn = !state.needlePumpOn;
         if (state.needlePumpOn) showToast('İğneli duş pompası (108PPB141) devreye alındı, akış başladı!', true);
         renderAll();
-      });
+      }, 'sw2_needle');
 
-    // Yardımcı duş pompaları (M)
     addMotor(48, 22, `Yardımcı Duş Pompaları`,
       state.auxShower2On ? 'state-green' : 'state-blue', () => {
         if (getEffectiveSpeed() <= 400) return showToast('Makine hızı 400 m/dk üzerinde olmalıdır!');
@@ -754,23 +1003,22 @@ function renderStage() {
         renderAll();
       });
 
-    // Sağ üst Oscillation HP Showers küçük kare butonları
     addBtn(79, 28, `WIRE<br>${state.wireOscOn ? 'ON' : 'OFF'}`,
-      state.wireOscOn ? 'state-green' : 'state-red pulse-hint', () => {
+      state.wireOscOn ? 'state-green' : 'state-red', () => {
         state.wireOscOn = !state.wireOscOn;
-        if (state.wireOscOn) showToast('WIRE Osilasyon ON! Şimdi sol üstteki 108PPB141 motoruna (M) start verebilirsiniz.', true);
+        if (state.wireOscOn) showToast('WIRE Osilasyon ON!', true);
         renderAll();
-      });
+      }, 'sw2_osc');
 
     addBtn(85, 28, `FELT<br>${state.feltOscOn ? 'ON' : 'OFF'}`,
-      state.feltOscOn ? 'state-green' : 'state-red pulse-hint', () => {
+      state.feltOscOn ? 'state-green' : 'state-red', () => {
         state.feltOscOn = !state.feltOscOn;
         if (state.feltOscOn) showToast('FELT Osilasyon ON! Şimdi sol üstteki 108PPB141 motoruna (M) start verebilirsiniz.', true);
         renderAll();
       });
   }
 
-  // 5. COATING (coating.jpg - M motor simgeleri)
+  // 6. COATING (coating.jpg)
   if (state.activeTab === 'coating') {
     if (state.coatingOn) {
       addFlow('245,165 585,165 585,375', 'chem');
@@ -778,36 +1026,25 @@ function renderStage() {
       addFlow('625,395 790,395 790,190 920,190', 'chem');
     }
 
-    addMotor(22, 28, `Coating (136 g/dk)`,
-      state.coatingOn ? 'state-green' : 'state-red', () => {});
-
-    addMotor(22, 49, `Modifier (0 g/dk)`,
-      'state-gray', () => {});
-
-    addMotor(22, 70, `Release (53 g/dk)`,
-      state.coatingOn ? 'state-green' : 'state-red', () => {});
-
-    addMotor(22, 88, `Phosphate`,
-      'state-gray', () => {});
-
-    addMotor(78, 72, `162PP201 (Oto)`,
-      'state-green', () => {});
-
-    addMotor(84, 72, `162PP202 (Man)`,
-      state.coatingOn ? 'state-green' : 'state-blue', () => {});
+    addMotor(22, 28, `Coating (136 g/dk)`, state.coatingOn ? 'state-green' : 'state-red', () => {});
+    addMotor(22, 49, `Modifier (0 g/dk)`, 'state-gray', () => {});
+    addMotor(22, 70, `Release (53 g/dk)`, state.coatingOn ? 'state-green' : 'state-red', () => {});
+    addMotor(22, 88, `Phosphate`, 'state-gray', () => {});
+    addMotor(78, 72, `162PP201 (Oto)`, 'state-green', () => {});
+    addMotor(84, 72, `162PP202 (Man)`, state.coatingOn ? 'state-green' : 'state-blue', () => {});
 
     addBtn(91, 56, `COATING<br>${state.coatingOn ? 'RUNNING' : 'START'}`,
-      state.coatingOn ? 'state-green' : 'state-blue pulse-hint', () => {
+      state.coatingOn ? 'state-green' : 'state-blue', () => {
         state.coatingOn = !state.coatingOn;
-        if (state.coatingOn) showToast('Coating Start verildi: Mavi motor (162PP202) ve sol üst kimyasal motorları yeşile döndü!', true);
+        if (state.coatingOn) showToast('Coating Start verildi: Mavi motor (162PP202) ve kimyasal motorları yeşile döndü!', true);
         renderAll();
-      });
+      }, 'coat_start');
   }
 
-  // 6. RASPALAR (raspalar.jpg - Turboblower + Coating + Yankee şartı)
+  // 7. RASPALAR (raspalar.jpg)
   if (state.activeTab === 'raspalar') {
     addBtn(83, 72, `Kesme Raspası: ${state.raspaKesme ? 'BASILI' : 'AÇIK'}`,
-      state.raspaKesme ? 'state-green' : 'state-red', () => toggleRaspa('raspaKesme', 'Kesme Raspası'));
+      state.raspaKesme ? 'state-green' : 'state-red', () => toggleRaspa('raspaKesme', 'Kesme Raspası'), 'raspa_btn');
 
     addBtn(83, 81, `Krep Raspası: ${state.raspaKrep ? 'BASILI' : 'AÇIK'}`,
       state.raspaKrep ? 'state-green' : 'state-red', () => toggleRaspa('raspaKrep', 'Krep Raspası'));
@@ -816,7 +1053,7 @@ function renderStage() {
       state.raspaTemizleme ? 'state-green' : 'state-red', () => toggleRaspa('raspaTemizleme', 'Temizleme Raspası'));
   }
 
-  // 7. VISCONIP PRES (visconip.jpg)
+  // 8. VISCONIP PRES (visconip.jpg)
   if (state.activeTab === 'press') {
     ['A', 'B', 'C'].forEach((opt, idx) => {
       addBtn(33 + idx * 2.6, 32, `${opt}`,
@@ -831,71 +1068,64 @@ function renderStage() {
       state.pressState = 'LOADED';
       showToast(`Visconip Pres Reçete ${state.pressRecipe} ile yüklendi (LOAD)!`, true);
       renderAll();
-    });
+    }, 'press_load');
 
     addBtn(16, 84.5, `CLOSE`, state.pressState === 'CLOSED' || state.pressState === 'LOADED' ? 'state-green' : 'state-blue', () => {
       if (!checkPressInterlocks()) return;
       state.pressState = 'CLOSED';
       showToast('Visconip Pres kapatıldı (CLOSE). Şimdi LOAD yapabilirsiniz.', true);
       renderAll();
-    });
+    }, 'press_close');
 
     addBtn(16, 88, `OPEN`, state.pressState === 'OPEN' ? 'state-green' : 'state-gray', () => {
       state.pressState = 'OPEN'; renderAll();
     });
   }
 
-  // 8. UTM PULPER (utm.jpg - M motor simgeleri)
+  // 9. UTM PULPER (utm.jpg)
   if (state.activeTab === 'utm') {
     if (state.utmRunning) {
       addFlow('375,385 375,420 555,420 775,420 775,215 895,215', 'stock');
       addFlow('335,420 150,420 150,210 355,210 355,270', 'stock');
     }
 
-    addMotor(45, 64, `UTM Karıştırıcı`,
-      state.utmRunning ? 'state-green' : 'state-red', () => {});
-
-    addMotor(34, 75, `UTM Pompa 1`,
-      state.utmRunning ? 'state-green' : 'state-red', () => {});
-
-    addMotor(54, 75, `UTM Pompa 2`,
-      state.utmRunning ? 'state-green' : 'state-red', () => {});
+    addMotor(45, 64, `UTM Karıştırıcı`, state.utmRunning ? 'state-green' : 'state-red', () => {});
+    addMotor(34, 75, `UTM Pompa 1`, state.utmRunning ? 'state-green' : 'state-red', () => {});
+    addMotor(54, 75, `UTM Pompa 2`, state.utmRunning ? 'state-green' : 'state-red', () => {});
 
     addBtn(91, 85, `START`,
-      state.utmRunning ? 'state-green' : 'state-blue pulse-hint', () => {
+      state.utmRunning ? 'state-green' : 'state-blue', () => {
         state.utmRunning = !state.utmRunning;
         if (state.utmRunning) showToast('UTM Pulper karıştırıcı ve transfer motorları devreye girdi!', true);
         renderAll();
-      });
+      }, 'utm_start');
   }
 
-  // 9. DILUTION (dilition.jpg - "Sekans Arızada" + İkinci RESET Karesi + M Motor)
+  // 10. DILUTION (dilition.jpg)
   if (state.activeTab === 'dilution') {
     if (state.dilPumpOn) {
       addFlow('115,350 470,350 470,445 700,445 700,320 830,320', 'stock');
       addFlow('830,320 830,210 180,210', 'stock');
     }
 
-    // 1. Sekans Arızada Bloğu
     addBtn(11, 83, `${state.dilResetGreen ? 'Sekans Hazır' : 'Sekans Arızada'}`,
-      state.dilResetGreen ? 'state-green' : 'state-red pulse-hint', () => {
+      state.dilResetGreen ? 'state-green' : 'state-red', () => {
         state.dilBlock1Clicked = true;
         showToast('Reset karesi açıldı! Sağındaki RESET karesine tıklayarak yeşile çevirin.', true);
         renderAll();
-      });
+      }, 'dil_blk');
 
-    // İkinci RESET Karesi (1. bloğa tıklanınca çıkar, basılınca yeşile döner)
     if (state.dilBlock1Clicked) {
       addBtn(22, 83, `RESET`,
-        state.dilResetGreen ? 'state-green' : 'state-blue pulse-hint', () => {
+        state.dilResetGreen ? 'state-green' : 'state-blue', () => {
           state.dilResetGreen = true;
           showToast('RESET onaylandı (Yeşil)! "Sekans Arızada" kalktı, şimdi START verebilirsiniz.', true);
           renderAll();
-        });
+        }, 'dil_rst');
     }
 
     addBtn(35, 81, `START SEQ`,
-      state.dilStarted ? 'state-green' : (state.dilResetGreen ? 'state-blue pulse-hint' : 'state-gray'), () => {
+      state.dilStarted ? 'state-green' : (state.dilResetGreen ? 'state-blue' : 'state-gray'), () => {
         if (!state.dilResetGreen) return showToast('Sekans Arızada! Önce sol alttaki bloğa ve açılan RESET karesine basın.');
         if (state.dilStarted) return;
         state.dilStarted = true;
@@ -907,59 +1137,45 @@ function renderStage() {
           showToast('Dilution Pompası (204PP211) devreye girdi ve akış başladı!', true);
           renderAll();
         }, 2500);
-      });
+      }, 'dil_start');
 
-    addMotor(82, 56, `Dilution Screen`,
-      state.dilScreenOn ? 'state-green' : 'state-red', () => {});
-
-    addMotor(60, 79, `204PP211 Pompa`,
-      state.dilPumpOn ? 'state-green' : 'state-red', () => {});
+    addMotor(82, 56, `Dilution Screen`, state.dilScreenOn ? 'state-green' : 'state-red', () => {});
+    addMotor(60, 79, `204PP211 Pompa`, state.dilPumpOn ? 'state-green' : 'state-red', () => {});
   }
 
-  // 10. FAN PUMPS & HAMUR START (fan_pomp.jpg - İkinci RESET karesi + Beyaz -> Mavi M Motorlar)
+  // 11. FAN PUMPS (fan_pomp.jpg - Hamur startı buradan alınıp Stock On sayfasına taşındı)
   if (state.activeTab === 'fan_pumps') {
     if (state.fpSeqStep >= 2) {
       addFlow('110,275 390,275 390,335 630,335 630,275 900,275', 'stock');
       addFlow('110,400 480,400 480,435 680,435 680,320 900,320', 'stock');
     }
 
-    // 1. Sekans Bloğu
     addBtn(10, 76, `2A8SEQ_GRP`,
-      state.fpResetGreen ? 'state-green' : 'state-red pulse-hint', () => {
+      state.fpResetGreen ? 'state-green' : 'state-red', () => {
         state.fpBlock1Clicked = true;
-        showToast('RESET karesi açıldı! Sağındaki RESET karesine tıklayarak yeşile çevirin.', true);
+        showToast('RESET karesi açıldı! Alttaki RESET karesine tıklayarak yeşile çevirin.', true);
         renderAll();
-      });
+      }, 'fp_blk');
 
-    // İkinci RESET Karesi
     if (state.fpBlock1Clicked) {
       addBtn(10, 84, `RESET`,
-        state.fpResetGreen ? 'state-green' : 'state-blue pulse-hint', () => {
+        state.fpResetGreen ? 'state-green' : 'state-blue', () => {
           state.fpResetGreen = true;
           showToast('Fan Pump RESET onaylandı (Yeşil)! Şimdi Start verebilirsiniz.', true);
           renderAll();
-        });
+        }, 'fp_rst');
     }
 
-    // Fan Pump Motorları (Başlangıçta BEYAZ, start aldıkça MAVİ olur)
-    addMotor(28, 36, `Ana Fan Pump 1`,
-      state.fpSeqStep >= 1 ? 'state-blue' : 'state-white', () => {});
+    // Fan Pump Motorları (Başlangıçta BEYAZ, start aldıkça MAVİ)
+    addMotor(28, 36, `Ana Fan Pump 1`, state.fpSeqStep >= 1 ? 'state-blue' : 'state-white', () => {});
+    addMotor(28, 52, `Ana Fan Pump 2`, state.fpSeqStep >= 1 ? 'state-blue' : 'state-white', () => {});
+    addMotor(63, 36, `Elek Çıkış Pompa 1`, state.fpSeqStep >= 2 ? 'state-blue' : 'state-white', () => {});
+    addMotor(68, 52, `Elek Çıkış Pompa 2`, state.fpSeqStep >= 2 ? 'state-blue' : 'state-white', () => {});
 
-    addMotor(28, 52, `Ana Fan Pump 2`,
-      state.fpSeqStep >= 1 ? 'state-blue' : 'state-white', () => {});
-
-    addMotor(63, 36, `Elek Çıkış Pompa 1`,
-      state.fpSeqStep >= 2 ? 'state-blue' : 'state-white', () => {});
-
-    addMotor(68, 52, `Elek Çıkış Pompa 2`,
-      state.fpSeqStep >= 2 ? 'state-blue' : 'state-white', () => {});
-
-    // 3 Kademeli Sekans Göstergesi
     addBtn(50, 78, `1. Elekler & Ana FP`, state.fpSeqStep >= 1 ? 'state-white' : 'state-blue', () => {});
     addBtn(50, 83, `2. Çıkış Pompaları`, state.fpSeqStep >= 2 ? 'state-white' : 'state-blue', () => {});
     addBtn(50, 88, `3. Jet Hızı Tamam`, state.fpSeqStep >= 3 ? 'state-white' : 'state-blue', () => {});
 
-    // Fan Pump Start ve Fan Pump Normal
     addBtn(22, 82, `FAN PUMPS<br>${state.fpSeqStep > 0 ? 'RUNNING' : 'START'}`,
       state.fpSeqStep > 0 ? 'state-green' : 'state-red', () => {
         if (!state.hpSealOn) return showToast('INTERLOCK: Fresh Water sayfasından HP Fresh Seal (108PPB601) açılmadan Fan Pump başlatılamaz!');
@@ -981,48 +1197,44 @@ function renderStage() {
           showToast('3. Sekans: Jet hızları yakalandı! FAN PUMPS NORMAL butonuna basın.', true);
           renderAll();
         }, 4000);
-      });
+      }, 'fp_start');
 
     addBtn(22, 89, `FAN PUMPS NORMAL`,
-      state.fpNormalConfirmed ? 'state-green' : (state.fpSeqStep === 3 ? 'state-white pulse-hint' : 'state-gray'), () => {
+      state.fpNormalConfirmed ? 'state-green' : (state.fpSeqStep === 3 ? 'state-white' : 'state-gray'), () => {
         if (state.fpSeqStep < 3) return showToast('3. Sekans tamamlanmadan onaylanamaz!');
         state.fpNormalConfirmed = true;
-        showToast('Fan Pompalar normal! Şimdi Hood sıcaklıklarını 300 °C yapıp 1100 m/dk hızda Hamur Alabilirsiniz.', true);
+        showToast('Fan Pompalar normal! Şimdi Hood sıcaklıklarını 300 °C yapın.', true);
         renderAll();
-      });
-
-    // 2 Kademeli Hamur Start Butonu
-    addBtn(88, 86, `HAMUR (STOCK)<br>${state.stockStarted ? 'ON (ALINIYOR)' : 'START / STOP'}`,
-      state.stockStarted ? 'state-green' : 'state-red', () => openStockConfirmModal());
+      }, 'fp_norm');
   }
 
-  // 11. HOOD (hood.jpg - 200 °C bekleme -> 300 °C + Yaş -> Kuru Kapatma)
+  // 12. HOOD (hood.jpg)
   if (state.activeTab === 'hood') {
     addBtn(38, 63, `Wet End: ${state.wetHoodTemp} °C`,
       state.wetHoodTemp >= 300 ? 'state-green' : 'state-blue', () => {
         state.wetHoodTemp = 300;
         showToast('Yaş kısım (Wet End) sıcaklığı 200 °C -> 300 °C yapıldı.', true);
         renderAll();
-      });
+      }, 'hood_wet_t');
 
     addBtn(75, 63, `Dry End: ${state.dryHoodTemp} °C`,
       state.dryHoodTemp >= 300 ? 'state-green' : 'state-blue', () => {
         state.dryHoodTemp = 300;
         showToast('Kuru kısım (Dry End) sıcaklığı 200 °C -> 300 °C yapıldı.', true);
         renderAll();
-      });
+      }, 'hood_dry_t');
 
     addBtn(31, 86, `Wet End Air Cap: ${state.wetHoodClosed ? 'CLOSED' : 'OPEN'}`,
       state.wetHoodClosed ? 'state-green' : 'state-red', () => {
-        if (!state.stockStarted) return showToast('INTERLOCK: Hamur alınmadan Hood kapatılamaz!');
+        if (!state.stockStarted) return showToast('INTERLOCK: Stock On sayfasından hamur alınmadan Hood kapatılamaz!');
         state.wetHoodClosed = true;
         showToast('Önce Yaş Kısım (Wet End) Hood kapatıldı! Şimdi Kuru Kısmı kapatabilirsiniz.', true);
         renderAll();
-      });
+      }, 'hood_close');
 
     addBtn(72, 86, `Dry End Air Cap: ${state.dryHoodClosed ? 'CLOSED' : 'OPEN'}`,
       state.dryHoodClosed ? 'state-green' : 'state-red', () => {
-        if (!state.stockStarted) return showToast('INTERLOCK: Hamur alınmadan Hood kapatılamaz!');
+        if (!state.stockStarted) return showToast('INTERLOCK: Stock On sayfasından hamur alınmadan Hood kapatılamaz!');
         if (!state.wetHoodClosed) return showToast('INTERLOCK: Önce sol taraftaki Yaş Kısım (Wet End) Hood kapatılmalıdır!');
         state.dryHoodClosed = true;
         showToast('Kuru Kısım (Dry End) Hood kapatıldı! Şimdi Malsarıcıyı (Crawl -> Run) devreye alabilirsiniz.', true);
@@ -1030,27 +1242,42 @@ function renderStage() {
       });
   }
 
-  // 12. QCS (qcs.jpg - Seçmeli 1000 / 1200 / 1400 L/dk)
+  // 13. STOCK ON (stock_on.jpg - Sol alt kırmızı START / STOP düğmesi -> 2 kademeli pencere)
+  if (state.activeTab === 'stock_on') {
+    if (state.stockStarted) {
+      addFlow('140,340 460,340 460,240 850,240', 'stock');
+      addFlow('460,340 720,340 720,430 880,430', 'stock');
+    }
+
+    addMotor(35, 34, `Stok Besleme Pompası`, state.stockStarted ? 'state-green' : 'state-red', () => {});
+    addMotor(62, 24, `Headbox Besleme`, state.stockStarted ? 'state-green' : 'state-red', () => {});
+
+    // Sol alt köşedeki kırmızı START / STOP düğmesi
+    addBtn(12, 86, `STOCK ON<br>${state.stockStarted ? 'RUNNING (ON)' : 'START / STOP'}`,
+      state.stockStarted ? 'state-green' : 'state-red', () => openStockConfirmModal(), 'stock_start');
+  }
+
+  // 14. QCS (qcs.jpg)
   if (state.activeTab === 'qcs') {
     addBtn(51, 22, `Stock Flow L.F. [M]: ${state.stockFlowLF} L/dk`,
-      state.stockFlowLF >= 1000 ? 'state-green' : 'state-blue', () => openQcsSelectModal('LF'));
+      state.stockFlowLF >= 1000 ? 'state-green' : 'state-blue', () => openQcsSelectModal('LF'), 'qcs_flow');
 
     addBtn(51, 28, `Stock Flow S.F. [M]: ${state.stockFlowSF} L/dk`,
       state.stockFlowSF >= 1000 ? 'state-green' : 'state-blue', () => openQcsSelectModal('SF'));
   }
 
-  // 13. MALSARICI (reel_drum_start.jpg - Hood sonrası Önce Crawl -> Sonra Run)
+  // 15. MALSARICI (reel_drum_start.jpg)
   if (state.activeTab === 'reel_drum') {
     if (state.reelMode !== 'STOP') addFlow('650,260 880,260', 'stock');
     addMotor(81, 45, `Reel Drum: ${state.reelMode}`,
-      state.reelMode === 'RUN' ? 'state-green' : (state.reelMode === 'CRAWL' ? 'state-blue pulse-hint' : 'state-blue'), () => openSiemensFaceplate('reel'));
+      state.reelMode === 'RUN' ? 'state-green' : (state.reelMode === 'CRAWL' ? 'state-blue' : 'state-blue'), () => openSiemensFaceplate('reel'), 'reel_motor');
   }
 }
 
 function toggleRaspa(key, name) {
   if (state.yankeeMode === 'STOP') return showToast('INTERLOCK: Yankee dönmeden raspa basılamaz!');
   if (!state.coatingOn) return showToast('INTERLOCK: Yankee Coating açık olmadan raspa basılamaz!');
-  if (!state.turboBlowerOn) return showToast('INTERLOCK: Turboblower devreye girmeden raspa suları ve raspalar açılamaz!');
+  if (!isTurboBlowerReady()) return showToast('INTERLOCK: Turbo Blower devreye girmeden raspa suları ve raspalar açılamaz!');
   state[key] = !state[key];
   showToast(`${name} ${state[key] ? 'basıldı' : 'açıldı'}.`, true);
   renderAll();
@@ -1064,9 +1291,8 @@ function checkPressInterlocks() {
   return true;
 }
 
-// QCS Seçmeli Hamur Akışı Penceresi
 function openQcsSelectModal(type) {
-  if (!state.stockStarted) return showToast('Önce Fan Pumps sayfasından 2 kademeli Start ile hamuru alın!');
+  if (!state.stockStarted) return showToast('Önce Stock On sayfasından 2 kademeli Start ile hamuru alın!');
   const modal = document.getElementById('modal-backdrop');
   document.getElementById('fp-title').textContent = `QCS STOCK FLOW ${type} [MANUEL M]`;
   document.getElementById('fp-body').innerHTML = `
@@ -1091,7 +1317,6 @@ function applyQcsFlow(type, val) {
   renderAll();
 }
 
-// Siemens Faceplate Modal (... -> Crawl / Run / Stop)
 function openSiemensFaceplate(target) {
   const modal = document.getElementById('modal-backdrop');
   const title = document.getElementById('fp-title');
@@ -1125,7 +1350,6 @@ function openSiemensFaceplate(target) {
 
 function setDriveMode(target, mode) {
   if (mode !== 'STOP') {
-    // Yankee için Fresh Water şartı YOK; sadece Keçe/Former için Fresh Water şartı VAR
     if (target === 'former') {
       if (!state.feltCoolingWaterOn) {
         return showToast('INTERLOCK: Fresh Water sayfasından Keçe suyu (108PP0321) açılmadan Keçe/Elek döndürülemez!');
@@ -1161,7 +1385,6 @@ function setDriveMode(target, mode) {
   renderAll();
 }
 
-// Hız Referansı Seçici (120, 450, 700, 1100, 1850 m/dk)
 function openSpeedModal() {
   const modal = document.getElementById('modal-backdrop');
   document.getElementById('fp-title').textContent = 'SPEED REFERENCE (OS SETPOINT)';
@@ -1197,7 +1420,7 @@ function setSpeed(val) {
   renderAll();
 }
 
-// 2 Kademeli Hamur Start Onay Penceresi
+// Stock On 2 Kademeli Onay Penceresi
 function openStockConfirmModal() {
   if (!state.utmRunning) return showToast('INTERLOCK: Hamur almadan önce UTM Pulper sayfasından Start verilmelidir!');
   if (!state.dilPumpOn) return showToast('INTERLOCK: Dilution sistemi devreye alınmadan hamur alınamaz!');
@@ -1206,11 +1429,11 @@ function openStockConfirmModal() {
   if (getEffectiveSpeed() < 1100) return showToast('INTERLOCK: Kağıt bağlama hızı olan 1100 m/dk hızına çıkılmadan hamur alınamaz!');
 
   const modal = document.getElementById('modal-backdrop');
-  document.getElementById('fp-title').textContent = 'STOCK (HAMUR) START / STOP';
+  document.getElementById('fp-title').textContent = 'STOCK ON (HAMUR) START / STOP';
   document.getElementById('fp-body').innerHTML = `
     <div style="font-size:12px;color:#18181b;">Hamur alma sekansını başlatmak için onay verin:</div>
     <div class="fp-exec-panel visible">
-      <button class="fp-cmd-btn active-cmd" onclick="confirmStockStart(true)">START (Hamur Al)</button>
+      <button class="fp-cmd-btn active-cmd" onclick="confirmStockStart(true)">START</button>
       <button class="fp-cmd-btn" onclick="confirmStockStart(false)">STOP</button>
     </div>
   `;
