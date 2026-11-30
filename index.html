@@ -472,7 +472,7 @@
     <div class="side-card">
       <div class="side-title">
         <span>Devreye Alma Sırası</span>
-        <span id="progress-txt">0 / 19</span>
+        <span id="progress-txt">0 / 20</span>
       </div>
       <ul class="step-list" id="step-list"></ul>
     </div>
@@ -569,7 +569,7 @@ const initialState = () => ({
   },
   tailCutterSelected: 'C',
 
-  // Operatör kontrol onayları (Otomatik devreye giren sistemler için)
+  // Operatör kontrol onayları
   sw1Checked: false,
   sw2Checked: false,
   tailCutterChecked: false,
@@ -586,7 +586,7 @@ const initialState = () => ({
   tbStarting: false,
   tbStage: 0,
 
-  // Shower Water 2 Osilasyonlar (Sol vana=WIRE, Sağ vana=FELT)
+  // Shower Water 2 Osilasyonlar (108AVB251=WIRE, 108AVB252=FELT)
   wireOscOn: false,
   feltOscOn: false,
 
@@ -699,10 +699,6 @@ function getRaspaCount() {
   return (state.raspaTemizleme ? 1 : 0) + (state.raspaKrep ? 1 : 0) + (state.raspaKesme ? 1 : 0);
 }
 
-function areAutoShowersActive() {
-  return isTurboBlowerReady() && getEffectiveSpeed() > 200;
-}
-
 // OTOMATİK DEVREYE GİRME & ZİNCİRLEME KORUMA LOJİĞİ
 function syncAutomationAndInterlocks() {
   let trips = [];
@@ -724,7 +720,6 @@ function syncAutomationAndInterlocks() {
   const tbReady = isTurboBlowerReady();
   const showerKeys = ['sw1ShowerPump', 'sw1Consistency', 'sw1Washing', 'sw1UtmPump', 'needlePump', 'auxShower2'];
 
-  // KURAL: Turbo Blower devrede + Makine Hızı > 200 m/dk -> Shower Water 1 & 2'deki bütün pompalar otomatik çalışır!
   if (tbReady && spd > 200) {
     let anyStarted = false;
     showerKeys.forEach(k => {
@@ -734,7 +729,7 @@ function syncAutomationAndInterlocks() {
       }
     });
     if (anyStarted) {
-      autoMsgs.push('Hız > 200 m/dk ve Turbo Blower devrede: Shower Water 1 & 2 pompaları OTOMATİK devreye girdi! Sayfalara gidip suları kontrol edin.');
+      autoMsgs.push('Hız > 200 m/dk ve Turbo Blower devrede: Shower Water 1 & 2 pompaları OTOMATİK devreye girdi!');
     }
   } else {
     let anyStopped = false;
@@ -765,7 +760,6 @@ function syncAutomationAndInterlocks() {
     trips.push('Yankee/Coating durduğu için raspalar açıldı');
   }
 
-  // Visconip Pres eşiği 500 m/dk ve Reçete A zorunluluğu
   if (state.pressState !== 'OPEN' && (spd < 500 || getRaspaCount() < 2 || !state.coatingOn || state.pressRecipe !== 'A')) {
     state.pressState = 'OPEN';
     trips.push('Pres şartı bozulduğu için Visconip Pres OPEN oldu');
@@ -791,12 +785,11 @@ function syncAutomationAndInterlocks() {
     trips.push('Ön şart zinciri bozulduğu için Stock On (Hamur alımı) kesildi');
   }
 
-  // KURAL: Hamur alındıktan sonra Tail Cutter (108PPD341 / SEL D) otomatik devreye girer
   if (state.stockStarted) {
     state.tailCutterSelected = 'D';
     if (state.pumps.tailCutter.mode === 'AUTO' && !state.pumps.tailCutter.on) {
       state.pumps.tailCutter.on = true;
-      autoMsgs.push('Hamur alındı: Tail Cutter (108PPD341) OTOMATİK devreye girdi! Fresh Water sayfasından kontrol edin.');
+      autoMsgs.push('Hamur alındı: Tail Cutter (108PPD341) OTOMATİK devreye girdi!');
     }
   } else {
     if (state.wetHoodClosed || state.dryHoodClosed) {
@@ -974,7 +967,7 @@ function getSteps() {
       tab: 'shower_2',
       targetKey: (!state.wireOscOn || !state.feltOscOn) ? 'sw2_osc' : 'sw2_check',
       label: '6. Shower 2 Sularını Kontrol Et & Osilasyonları ON Yap',
-      hint: 'Shower Water 2 pompalarının devrede olduğunu kontrol edin; WIRE (50 bar altı vana) ve FELT (sağ vana) osilasyonlarını ON yapıp onaylayın.',
+      hint: 'Shower Water 2 pompalarının devrede olduğunu kontrol edin; WIRE (108AVB251) ve FELT (108AVB252) osilasyonlarını ON yapıp onaylayın.',
       done: sw2AllOn && state.wireOscOn && state.feltOscOn && state.sw2Checked
     },
     {
@@ -1313,7 +1306,6 @@ function renderStage() {
 
     addAbbPump(40, 82, `108PPD341 Tail Cutter (${p.tailCutter.on ? 'OTO RUN' : 'BEKLİYOR'})`, 'tailCutter');
 
-    // Hamur alındıktan sonra Tail Cutter otomatik devreye girdiğinde kontrol onayı
     if (state.stockStarted) {
       addBtn(40, 91, `${state.tailCutterChecked ? '✓ TAIL CUTTER SUYU KONTROL EDİLDİ' : 'TAIL CUTTER SUYUNU KONTROL ET'}`,
         state.tailCutterChecked ? 'state-green' : 'state-blue', () => {
@@ -1390,7 +1382,7 @@ function renderStage() {
       });
   }
 
-  // 4. SHOWER WATER 1 (shower_water_1.jpg - Hız > 200 m/dk'da otomatik çalışır, operatör kontrol eder)
+  // 4. SHOWER WATER 1 (shower_water_1.jpg)
   if (state.activeTab === 'shower_1') {
     const p = state.pumps;
     const allOn = p.sw1ShowerPump.on && p.sw1Consistency.on && p.sw1Washing.on && p.sw1UtmPump.on;
@@ -1418,7 +1410,7 @@ function renderStage() {
     }
   }
 
-  // 5. SHOWER WATER 2 (shower_water_2.jpg - Sol vana 50 bar altında=WIRE, Sağ vana 108AVB252=FELT)
+  // 5. SHOWER WATER 2 (shower_water_2.jpg - 108PPA141 -> 33,5 bar -> 50,0 bar altındaki 108AVB251 = WIRE, Sağdaki 108AVB252 = FELT)
   if (state.activeTab === 'shower_2') {
     const p = state.pumps;
     const allOn = p.needlePump.on && p.auxShower2.on;
@@ -1435,25 +1427,25 @@ function renderStage() {
     addAbbPump(23.5, 25, `108PPB141 İğneli (31 bar)`, 'needlePump');
     addAbbPump(48, 22, `Yardımcı Duş Pompaları`, 'auxShower2');
 
-    // Sol Vana: 50,0 bar yazısının altındaki vana -> WIRE Osilasyon ON olduğunda açılır
-    addAutoValve(12.5, 51, `108AVB253 (Wire)`, state.wireOscOn,
-      'Sol vana (50,0 bar altındaki vana): Sağ üstten WIRE Osilasyon ON yapıldığında otomatik açılır.');
+    // 108PPA141 -> 33,5 bar -> 50,0 bar hattının hemen altındaki 108AVB251 vanası (WIRE ON ile açılır)
+    addAutoValve(12.5, 59, `108AVB251 (Wire)`, state.wireOscOn,
+      '108AVB251 (108PPA141 - 33,5 bar - 50,0 bar hattının altındaki vana): Sağ üstten WIRE ON yapıldığında açılır.');
 
-    // Sağ Vana: 108AVB252 -> FELT Osilasyon ON olduğunda açılır
+    // Sağ taraftaki 108AVB252 vanası (FELT ON ile açılır)
     addAutoValve(52.5, 61, `108AVB252 (Felt)`, state.feltOscOn,
-      'Sağ vana (108AVB252): Sağ üstten FELT Osilasyon ON yapıldığında otomatik açılır.');
+      '108AVB252: Sağ üstten FELT ON yapıldığında açılır.');
 
     addBtn(79, 28, `WIRE<br>${state.wireOscOn ? 'ON' : 'OFF'}`,
       state.wireOscOn ? 'state-green' : 'state-red', () => {
         state.wireOscOn = !state.wireOscOn;
-        if (state.wireOscOn) showToast('WIRE Osilasyon ON! Sol taraftaki vana (50,0 bar altı) açıldı.', true);
+        if (state.wireOscOn) showToast('WIRE Osilasyon ON! 108AVB251 vanası (50 bar altı) açıldı.', true);
         renderAll();
       }, !state.wireOscOn ? 'sw2_osc' : '');
 
     addBtn(85, 28, `FELT<br>${state.feltOscOn ? 'ON' : 'OFF'}`,
       state.feltOscOn ? 'state-green' : 'state-red', () => {
         state.feltOscOn = !state.feltOscOn;
-        if (state.feltOscOn) showToast('FELT Osilasyon ON! Sağ taraftaki vana (108AVB252) açıldı.', true);
+        if (state.feltOscOn) showToast('FELT Osilasyon ON! Sağ taraftaki 108AVB252 vanası açıldı.', true);
         renderAll();
       }, (state.wireOscOn && !state.feltOscOn) ? 'sw2_osc' : '');
 
@@ -1503,7 +1495,7 @@ function renderStage() {
       state.raspaTemizleme ? 'state-green' : 'state-red', () => toggleRaspa('raspaTemizleme', 'Temizleme Raspası'));
   }
 
-  // 8. VISCONIP PRES (visconip.jpg - 500 m/dk & Reçete A Zorunluluğu)
+  // 8. VISCONIP PRES (visconip.jpg)
   if (state.activeTab === 'press') {
     ['A', 'B', 'C'].forEach((opt, idx) => {
       addBtn(33 + idx * 2.6, 32, `${opt}`,
@@ -1753,7 +1745,7 @@ function renderStage() {
       state.stockFlowSF >= 1000 ? 'state-green' : 'state-blue', () => openQcsSelectModal('SF'));
   }
 
-  // 15. MALSARICI & KAĞIDI BAĞLA (reel_drum_start.jpg - 1000 L/dk & 1100 m/dk ile KAĞIDI BAĞLA)
+  // 15. MALSARICI & KAĞIDI BAĞLA (reel_drum_start.jpg)
   if (state.activeTab === 'reel_drum') {
     if (state.reelMode !== 'STOP') addFlow('650,260 880,260', 'stock');
 
