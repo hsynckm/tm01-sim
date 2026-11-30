@@ -554,7 +554,6 @@ const initialState = () => ({
   tutorMode: true,
   activeAbbPumpKey: null,
 
-  // Tekil ABB Pompalar
   pumps: {
     feltCoolingWater: makePump('AUTO', false),
     lpSeal:           makePump('AUTO', true),
@@ -569,12 +568,10 @@ const initialState = () => ({
   },
   tailCutterSelected: 'C',
 
-  // Operatör kontrol onayları
   sw1Checked: false,
   sw2Checked: false,
   tailCutterChecked: false,
 
-  // Siemens Drives & Hız
   yankeeMode: 'STOP',
   yankeeSpeed: 0,
   formerMode: 'STOP',
@@ -582,15 +579,12 @@ const initialState = () => ({
   runSpeedSetpoint: 120,
   reelMode: 'STOP',
 
-  // Turbo Blower
   tbStarting: false,
   tbStage: 0,
 
-  // Shower Water 2 Osilasyonlar (108AVB251=WIRE, 108AVB252=FELT)
   wireOscOn: false,
   feltOscOn: false,
 
-  // Coating & Raspalar & Visconip (500 m/dk & Reçete A)
   coatingOn: false,
   raspaTemizleme: false,
   raspaKrep: false,
@@ -598,10 +592,8 @@ const initialState = () => ({
   pressRecipe: 'A',
   pressState: 'OPEN',
 
-  // UTM
   utmRunning: false,
 
-  // Dilution
   dilBlk1Clicked: false,
   dilRst1Done: false,
   dilBlk2Clicked: false,
@@ -609,7 +601,6 @@ const initialState = () => ({
   dilScreenOn: false,
   dilPumpOn: false,
 
-  // Fan Pumps
   fpBlk1Clicked: false,
   fpRst1Done: false,
   fpBlk2Clicked: false,
@@ -617,7 +608,6 @@ const initialState = () => ({
   fpSeqStep: 0,
   fpNormalConfirmed: false,
 
-  // Hood, Stock On, QCS, Kağıt Bağlama (1000 L/dk & 1100 m/dk)
   wetHoodTemp: 200,
   dryHoodTemp: 200,
   wetHoodClosed: false,
@@ -699,7 +689,6 @@ function getRaspaCount() {
   return (state.raspaTemizleme ? 1 : 0) + (state.raspaKrep ? 1 : 0) + (state.raspaKesme ? 1 : 0);
 }
 
-// OTOMATİK DEVREYE GİRME & ZİNCİRLEME KORUMA LOJİĞİ
 function syncAutomationAndInterlocks() {
   let trips = [];
   let autoMsgs = [];
@@ -818,7 +807,6 @@ function syncAutomationAndInterlocks() {
   }
 }
 
-// ABB 800xA Küçük Faceplate Penceresi
 function openAbbFaceplate(pumpKey) {
   state.activeAbbPumpKey = pumpKey;
   renderAbbFaceplate();
@@ -920,7 +908,6 @@ function abbCmd(key, cmd) {
   renderAll();
 }
 
-// Devreye Alma Sırası
 function getSteps() {
   const spd = getEffectiveSpeed();
   const p = state.pumps;
@@ -1427,9 +1414,9 @@ function renderStage() {
     addAbbPump(23.5, 25, `108PPB141 İğneli (31 bar)`, 'needlePump');
     addAbbPump(48, 22, `Yardımcı Duş Pompaları`, 'auxShower2');
 
-    // 108PPA141 -> 33,5 bar -> 50,0 bar hattının hemen altındaki 108AVB251 vanası (WIRE ON ile açılır)
-    addAutoValve(12.5, 59, `108AVB251 (Wire)`, state.wireOscOn,
-      '108AVB251 (108PPA141 - 33,5 bar - 50,0 bar hattının altındaki vana): Sağ üstten WIRE ON yapıldığında açılır.');
+    // 108PPA141 -> 33,5 bar -> 50,0 bar yazısının hemen altındaki 108AVB251 vanası (WIRE ON ile açılır)
+    addAutoValve(18.5, 58, `108AVB251 (Wire)`, state.wireOscOn,
+      '108AVB251 (108PPA141 - 33,5 bar - 50,0 bar altındaki vana): Sağ üstten WIRE ON yapıldığında açılır.');
 
     // Sağ taraftaki 108AVB252 vanası (FELT ON ile açılır)
     addAutoValve(52.5, 61, `108AVB252 (Felt)`, state.feltOscOn,
