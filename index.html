@@ -1397,7 +1397,7 @@ function renderStage() {
     }
   }
 
-  // 5. SHOWER WATER 2 (shower_water_2.jpg - 108PPA141 -> 33,5 bar -> 50,0 bar altındaki 108AVB251 = WIRE, Sağdaki 108AVB252 = FELT)
+  // 5. SHOWER WATER 2 (shower_water_2.jpg - Tam ekran koordinatları)
   if (state.activeTab === 'shower_2') {
     const p = state.pumps;
     const allOn = p.needlePump.on && p.auxShower2.on;
@@ -1411,25 +1411,26 @@ function renderStage() {
       addFlow('340,260 545,260 545,420', 'water');
     }
 
-    addAbbPump(23.5, 25, `108PPB141 İğneli (31 bar)`, 'needlePump');
-    addAbbPump(48, 22, `Yardımcı Duş Pompaları`, 'auxShower2');
+    // 108PPB141 İğneli Pompa tam kendi ikonunun üzerine hizalandı
+    addAbbPump(41.2, 26.5, `108PPB141 İğneli (31 bar)`, 'needlePump');
+    addAbbPump(51.5, 22, `Yardımcı Duş Pompaları`, 'auxShower2');
 
-    // 108PPA141 -> 33,5 bar -> 50,0 bar yazısının hemen altındaki 108AVB251 vanası (WIRE ON ile açılır)
-    addAutoValve(18.5, 58, `108AVB251 (Wire)`, state.wireOscOn,
-      '108AVB251 (108PPA141 - 33,5 bar - 50,0 bar altındaki vana): Sağ üstten WIRE ON yapıldığında açılır.');
+    // Mavi daire içindeki 108AVB251 (50,0 bar altındaki vana) -> WIRE ON ile açılır
+    addAutoValve(35.4, 46.5, `108AVB251 (Wire)`, state.wireOscOn,
+      '108AVB251 (50,0 bar altındaki vana): Sağ üstten WIRE ON yapıldığında açılır.');
 
-    // Sağ taraftaki 108AVB252 vanası (FELT ON ile açılır)
-    addAutoValve(52.5, 61, `108AVB252 (Felt)`, state.feltOscOn,
+    // Sağ taraftaki 108AVB252 vanası -> FELT ON ile açılır
+    addAutoValve(53.3, 47.5, `108AVB252 (Felt)`, state.feltOscOn,
       '108AVB252: Sağ üstten FELT ON yapıldığında açılır.');
 
-    addBtn(79, 28, `WIRE<br>${state.wireOscOn ? 'ON' : 'OFF'}`,
+    addBtn(92.5, 31, `WIRE<br>${state.wireOscOn ? 'ON' : 'OFF'}`,
       state.wireOscOn ? 'state-green' : 'state-red', () => {
         state.wireOscOn = !state.wireOscOn;
-        if (state.wireOscOn) showToast('WIRE Osilasyon ON! 108AVB251 vanası (50 bar altı) açıldı.', true);
+        if (state.wireOscOn) showToast('WIRE Osilasyon ON! Mavi dairedeki 108AVB251 vanası açıldı.', true);
         renderAll();
       }, !state.wireOscOn ? 'sw2_osc' : '');
 
-    addBtn(85, 28, `FELT<br>${state.feltOscOn ? 'ON' : 'OFF'}`,
+    addBtn(98.2, 31, `FELT<br>${state.feltOscOn ? 'ON' : 'OFF'}`,
       state.feltOscOn ? 'state-green' : 'state-red', () => {
         state.feltOscOn = !state.feltOscOn;
         if (state.feltOscOn) showToast('FELT Osilasyon ON! Sağ taraftaki 108AVB252 vanası açıldı.', true);
